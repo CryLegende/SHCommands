@@ -13,7 +13,9 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.logging.Level;
 
@@ -22,11 +24,14 @@ public class SHCommands extends JavaPlugin {
     private Messages messages;
     /** Joueurs des autres serveurs du réseau ; null sans SHNetwork. */
     private RemoteTargets remote;
+    /** Catégories de la charte des sons (section sons de config.yml), relues au rechargement. */
+    private volatile Sons sons;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         messages = new Messages(this);
+        reloadSons();
         enableNetwork();
         EasyGive easyGive = new EasyGive(this, messages, remote);
         easyGive.register();
@@ -102,14 +107,22 @@ public class SHCommands extends JavaPlugin {
                     sender.sendMessage(messages.get("ps-player-not-found"));
                     return true;
                 }
-                Sound sound = sound(args[1]);
-                if (sound == null) {
-                    sender.sendMessage(messages.get("ps-invalid-sound"));
-                    return true;
-                }
-
+                // Une catégorie de la charte (recompense, refus...) ou un son : le volume et le pitch de la commande priment
+                Sound sound;
                 float volume = 1.0f; // Paramètre par défaut pour le volume
                 float pitch = 1.0f;  // Paramètre par défaut pour le pitch
+                Sons.Tone tone = sons.get(args[1]);
+                if (tone != null) {
+                    sound = tone.sound();
+                    volume = tone.volume();
+                    pitch = tone.pitch();
+                } else {
+                    sound = sound(args[1]);
+                    if (sound == null) {
+                        sender.sendMessage(messages.get("ps-invalid-sound"));
+                        return true;
+                    }
+                }
 
                 if (args.length > 2) { // Argument pour le volume
                     try {
@@ -135,11 +148,51 @@ public class SHCommands extends JavaPlugin {
                     }
                     return true;
                 }
-                // target.playSound(location, sound, volume, pitch)
-                target.playSound(target.getLocation(), sound, volume, pitch);
+                // Une catégorie sans son dans la config ne joue rien
+                if (sound != null) {
+                    target.playSound(target.getLocation(), sound, volume, pitch);
+                }
                 return true;
             }
         });
+        this.getCommand("ps").setTabCompleter((sender, command, alias, args) -> {
+            if (!sender.hasPermission("shcommands.use")) {
+                return List.of();
+            }
+            if (args.length == 1) {
+                return null; // pseudos des joueurs
+            }
+            if (args.length != 2) {
+                return List.of();
+            }
+            // Catégories de la charte d'abord, puis les sons du jeu qui commencent par ce qui est tapé
+            String typed = args[1].toLowerCase(Locale.ROOT);
+            List<String> found = new ArrayList<>();
+            for (String name : sons.names()) {
+                if (name.startsWith(typed)) {
+                    found.add(name);
+                }
+            }
+            if (!typed.isEmpty()) {
+                String prefix = typed.startsWith("minecraft:") ? typed.substring("minecraft:".length()) : typed;
+                int sounds = 0;
+                for (Sound sound : Registry.SOUND_EVENT) {
+                    String key = sound.getKey().getKey();
+                    if (key.startsWith(prefix)) {
+                        found.add(key);
+                        if (++sounds >= 40) {
+                            break;
+                        }
+                    }
+                }
+            }
+            return found;
+        });
+    }
+
+    /** Relit la section sons de config.yml (catégories de la charte jouées par /ps). */
+    void reloadSons() {
+        sons = Sons.load(getConfig(), getLogger());
     }
 
     /**

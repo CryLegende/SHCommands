@@ -20,7 +20,7 @@ commands:
     usage: /<command> <message>
   ps:
     description: Joue un son pour un joueur
-    usage: /<command> <player> <sound> [<pitch>] [<yaw>]
+    usage: /<command> <joueur> <son ou catégorie> [<volume>] [<pitch>]
   easygiveall:
     description: Menu de give du staff ; avec une commande, la lance pour chaque joueur connecté
     usage: /<command> [<commande avec %player%>]

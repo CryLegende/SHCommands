@@ -8,6 +8,8 @@
 #                                            une copie dans la console.
 #   /ps <joueur> <son> [volume] [pitch]      Joue un son à un joueur (ancien nom ENTITY_PLAYER_LEVELUP ou clé
 #                                            minecraft:entity.player.levelup).
+#   /ps <joueur> <catégorie> [volume] [pitch]  Joue le son d'une catégorie de la section sons plus bas
+#                                            (/ps Cry recompense). Le volume et le pitch tapés l'emportent.
 #   /ega, /easygiveall                       Menu où le staff se donne des items (réglé dans easygiveall.yml).
 #   /ega <commande avec %player%>            Lance la commande depuis la console pour chaque joueur connecté :
 #                                            %player% devient son pseudo, %me% celui du staff. Réservé aux joueurs.
@@ -34,3 +36,74 @@
 # ou à false, seuls les joueurs de ce serveur sont atteints. Se lit au démarrage.
 reseau:
   actif: true
+
+# La palette des sons SkyHand, jouée par commande : /ps <joueur> <catégorie>. Une catégorie = un son, un volume et une
+# hauteur (pitch), toujours les mêmes partout sur le serveur (votes, KOTH, lucky blocks, succès, quêtes...). Pour qu'un
+# bruit change sur tout SkyHand, on le change ici. Le son est un nom de son (ancien nom ENTITY_PLAYER_LEVELUP ou clé
+# entity.player.levelup) ; vide ou none = aucun son. Se relit avec /shcommands reload.
+sons:
+  # Changer de page, ouvrir un sous-menu, revenir en arrière, changer d'onglet.
+  navigation:
+    son: item.book.page_turn
+    volume: 0.8
+    pitch: 1.0
+  # Bouton qui règle quelque chose sans rien donner ni coûter (interrupteur, tri, filtre). Éteindre : pitch 0.8.
+  clic:
+    son: ui.button.click
+    volume: 0.25
+    pitch: 1.0
+  # Ce que le joueur a demandé est fait : équiper, acheter, vendre, enregistrer, envoyer, réclamer un objet déjà gagné.
+  validation:
+    son: entity.experience_orb.pickup
+    volume: 0.35
+    pitch: 1.2
+  # Action refusée : pas assez d'argent, pas le grade, pas la place, pas le droit ici.
+  refus:
+    son: entity.villager.no
+    volume: 0.6
+    pitch: 1.0
+  # Le joueur a perdu ou raté (éliminé, duel perdu, enchère dépassée). Jamais pour ceux qui n'ont simplement pas gagné.
+  echec:
+    son: block.note_block.bass
+    volume: 0.35
+    pitch: 0.6
+  # Message pour le joueur seul, sans gain ni perte : astuce, rappel, fin d'un bonus, objectif avancé.
+  info:
+    son: block.note_block.harp
+    volume: 0.5
+    pitch: 1.2
+  # Quelqu'un s'adresse au joueur : message privé, mention, demande de téléportation, invitation, échange, duel.
+  appel:
+    son: block.note_block.pling
+    volume: 0.6
+    pitch: 1.5
+  # Chaque seconde d'un 3-2-1. Le départ : appel avec le pitch 2.0.
+  compte-a-rebours:
+    son: block.note_block.hat
+    volume: 0.5
+    pitch: 1.0
+  # Un autre joueur a fait quelque chose de rare (lot légendaire, résultats d'un tournoi hors podium).
+  annonce-joueur:
+    son: block.note_block.chime
+    volume: 0.6
+    pitch: 1.0
+  # Le serveur annonce à tous : un événement, un jeu du chat ou un tournoi commence, VoteParty, Cargaison, redémarrage.
+  annonce-serveur:
+    son: block.note_block.bell
+    volume: 1.0
+    pitch: 1.0
+  # Le joueur reçoit ce qu'il a gagné : jeu du chat gagné, place payée d'un tournoi, récompense de quête, de vote, de box.
+  recompense:
+    son: entity.player.levelup
+    volume: 0.5
+    pitch: 1.0
+  # Moment rare pour le joueur : 1er d'un tournoi ou d'un événement, lot légendaire, grade obtenu, quête majeure finie.
+  grande-recompense:
+    son: ui.toast.challenge_complete
+    volume: 0.5
+    pitch: 1.0
+  # Le joueur vient d'être téléporté par un menu ou une commande.
+  teleportation:
+    son: entity.enderman.teleport
+    volume: 0.3
+    pitch: 1.0

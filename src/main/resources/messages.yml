@@ -16,7 +16,7 @@ click-hover: "&7Clic pour lancer &e%command%"
 link-hover: "&7Clic pour ouvrir &e%url%"
 
 # /ps
-ps-usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/ps <joueur> <son> [<volume>] [<pitch>]"
+ps-usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/ps <joueur> <son ou catégorie> [<volume>] [<pitch>]"
 ps-player-not-found: "&7&l« &c&lSH &8&l» &7Joueur non trouvé !"
 ps-invalid-sound: "&7&l« &c&lSH &8&l» &7Son invalide."
 ps-invalid-volume: "&7&l« &c&lSH &8&l» &7Volume invalide (doit être un nombre, ex: 1.0)."

@@ -72,6 +72,7 @@ final class AdminCommand implements TabExecutor {
             return;
         }
         plugin.reloadConfig();
+        plugin.reloadSons();
         messages.reload();
         sender.sendMessage(messages.get("admin-reloaded", "%count%", String.valueOf(items)));
     }
