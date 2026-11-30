@@ -41,11 +41,11 @@ final class AdminCommand implements TabExecutor {
     }
 
     /**
-     * Relit config.yml, messages.yml et easygiveall.yml. Les trois sont d'abord lus en mode strict : si l'un est
+     * Relit config.yml, messages.yml et giveall.yml. Les trois sont d'abord lus en mode strict : si l'un est
      * invalide, rien n'est remplacé. reseau.actif n'est lu qu'au démarrage.
      */
     private void reload(CommandSender sender) {
-        for (String name : new String[] {"config.yml", "messages.yml", "easygiveall.yml"}) {
+        for (String name : new String[] {"config.yml", "messages.yml", "giveall.yml"}) {
             File file = new File(plugin.getDataFolder(), name);
             if (!file.exists()) {
                 continue;
@@ -67,8 +67,8 @@ final class AdminCommand implements TabExecutor {
         try {
             items = easyGive.reloadSettings();
         } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().warning("Rechargement refusé, ancien menu gardé (easygiveall.yml : " + e.getMessage() + ").");
-            sender.sendMessage(messages.get("admin-reload-error", "%file%", "easygiveall.yml", "%error%", String.valueOf(e.getMessage())));
+            plugin.getLogger().warning("Rechargement refusé, ancien menu gardé (giveall.yml : " + e.getMessage() + ").");
+            sender.sendMessage(messages.get("admin-reload-error", "%file%", "giveall.yml", "%error%", String.valueOf(e.getMessage())));
             return;
         }
         plugin.reloadConfig();

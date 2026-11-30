@@ -25,7 +25,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Menu /ega : le staff clique un item, répond dans le chat à chaque paramètre de la commande puis donne une raison ;
+ * Menu /giveall : le staff clique un item, répond dans le chat à chaque paramètre de la commande puis donne une raison ;
  * la commande part alors de la console et le give est écrit dans le journal. Tout se passe sur le serveur du staff.
  */
 final class GiveMenu implements Listener {

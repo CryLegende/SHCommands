@@ -1,6 +1,6 @@
-# Menu /ega (/easygiveall) : le staff y choisit un item, répond dans le chat à chaque paramètre puis donne une raison ;
+# Menu /giveall : le staff y choisit un item, répond dans le chat à chaque paramètre puis donne une raison ;
 # la commande de l'item part alors de la console. Chaque give est écrit dans plugins/SHCommands/logs (un fichier par jour).
-# /ega reload relit ce fichier et messages.yml. Les textes des messages sont dans messages.yml (section ega).
+# /giveall reload relit ce fichier et messages.yml. Les textes des messages sont dans messages.yml (section ega).
 #
 # menu:
 #   title         Titre du menu, codes couleur avec &.

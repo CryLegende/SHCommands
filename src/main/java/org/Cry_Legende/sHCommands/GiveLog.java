@@ -37,7 +37,7 @@ final class GiveLog {
                 Files.createDirectories(directory);
                 Files.writeString(file, line, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "Journal de /ega illisible, ligne perdue : " + line.trim(), e);
+                plugin.getLogger().log(Level.WARNING, "Journal de /giveall illisible, ligne perdue : " + line.trim(), e);
             }
         });
     }

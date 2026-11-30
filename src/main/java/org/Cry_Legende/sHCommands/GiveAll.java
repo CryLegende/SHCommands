@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.logging.Level;
 
 /**
- * /ega &lt;commande&gt; : la commande est exécutée par la console pour chaque joueur connecté, {@code %player%} devenant
+ * /giveall &lt;commande&gt; : la commande est exécutée par la console pour chaque joueur connecté, {@code %player%} devenant
  * son pseudo et {@code %me%} celui du staff. Avec SHNetwork, les joueurs des autres serveurs la reçoivent de la
  * console de leur serveur, une fois chacun ; ceux de ce serveur la reçoivent d'ici.
  */
@@ -58,11 +58,11 @@ final class GiveAll {
         try {
             elsewhere = remote.broadcast(name -> line(typed, name, me));
         } catch (RuntimeException | LinkageError e) {
-            plugin.getLogger().log(Level.WARNING, "/ega : SHNetwork n'a pas pu relayer \"" + typed + "\", seuls les joueurs de ce serveur l'ont reçue", e);
+            plugin.getLogger().log(Level.WARNING, "/giveall : SHNetwork n'a pas pu relayer \"" + typed + "\", seuls les joueurs de ce serveur l'ont reçue", e);
             staff.sendMessage(messages.get("ega.giveall", "%command%", typed));
             return;
         }
-        plugin.getLogger().info(me + " : /ega " + typed + " (" + here.size() + " joueur(s) ici, " + elsewhere + " ailleurs)");
+        plugin.getLogger().info(me + " : /giveall " + typed + " (" + here.size() + " joueur(s) ici, " + elsewhere + " ailleurs)");
         staff.sendMessage(messages.get("ega.giveall-network", "%command%", typed, "%count%", String.valueOf(here.size() + elsewhere)));
     }
 
@@ -74,7 +74,7 @@ final class GiveAll {
         try {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
         } catch (RuntimeException e) {
-            plugin.getLogger().log(Level.WARNING, "/ega : échec de \"" + command + "\"", e);
+            plugin.getLogger().log(Level.WARNING, "/giveall : échec de \"" + command + "\"", e);
         }
     }
 }

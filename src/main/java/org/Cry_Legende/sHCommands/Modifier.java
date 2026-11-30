@@ -8,14 +8,14 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Ce que le staff doit donner pour remplir un %paramètre% de la commande d'un item du menu /ega. */
+/** Ce que le staff doit donner pour remplir un %paramètre% de la commande d'un item du menu /giveall. */
 record Modifier(Type type, int min, int max, List<String> values) {
 
     enum Type { SELF, NONE, ANY, RANGE, CONNECTED, VALUES }
 
     private static final Pattern RANGE = Pattern.compile("(-?\\d+)-(\\d+)");
 
-    /** Lit la valeur du paramètre dans easygiveall.yml ; null si elle n'a aucun sens. */
+    /** Lit la valeur du paramètre dans giveall.yml ; null si elle n'a aucun sens. */
     static Modifier parse(String raw) {
         if (raw == null) return null;
         String value = raw.trim();

@@ -14,10 +14,10 @@ import java.util.List;
 import java.util.logging.Level;
 
 /**
- * /easygiveall (alias /ega) :
+ * /giveall :
  * <ul>
  *   <li>sans argument, le menu où le staff se donne des items (permission shcommands.giveall.menu) ;</li>
- *   <li>{@code reload}, relit easygiveall.yml et messages.yml (shcommands.admin.reload) ;</li>
+ *   <li>{@code reload}, relit giveall.yml et messages.yml (shcommands.admin.reload) ;</li>
  *   <li>une commande à deux mots ou plus, lancée pour chaque joueur connecté (shcommands.giveall.command).</li>
  * </ul>
  */
@@ -37,16 +37,16 @@ final class EasyGive implements CommandExecutor {
 
     /** Enregistre la commande et l'écoute du menu. */
     void register() {
-        PluginCommand command = plugin.getCommand("easygiveall");
+        PluginCommand command = plugin.getCommand("giveall");
         command.setExecutor(this);
         Bukkit.getPluginManager().registerEvents(menu, plugin);
-        plugin.getLogger().info("/ega : " + menu.itemCount() + " item(s) dans le menu.");
+        plugin.getLogger().info("/giveall : " + menu.itemCount() + " item(s) dans le menu.");
 
-        // Si un autre plugin a déjà pris /ega, la commande ne répond que sous shcommands:ega
+        // Si un autre plugin a déjà pris /giveall, la commande ne répond que sous shcommands:giveall
         Bukkit.getScheduler().runTask(plugin, () -> {
-            PluginCommand owner = Bukkit.getPluginCommand("ega");
+            PluginCommand owner = Bukkit.getPluginCommand("giveall");
             if (owner != null && owner.getPlugin() != plugin) {
-                plugin.getLogger().warning("/ega appartient encore à " + owner.getPlugin().getName()
+                plugin.getLogger().warning("/giveall appartient encore à " + owner.getPlugin().getName()
                     + " : retirer ce plugin pour que SHCommands le reprenne.");
             }
         });
@@ -82,7 +82,7 @@ final class EasyGive implements CommandExecutor {
         return true;
     }
 
-    /** Relit easygiveall.yml pour le menu et rend le nombre d'items ; l'ancien menu reste si le fichier est invalide. */
+    /** Relit giveall.yml pour le menu et rend le nombre d'items ; l'ancien menu reste si le fichier est invalide. */
     int reloadSettings() throws IOException, InvalidConfigurationException {
         menu.setSettings(GiveSettings.load(plugin));
         return menu.itemCount();
@@ -92,7 +92,7 @@ final class EasyGive implements CommandExecutor {
         try {
             menu.setSettings(GiveSettings.load(plugin));
         } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().log(Level.SEVERE, "easygiveall.yml illisible, l'ancien menu reste en place", e);
+            plugin.getLogger().log(Level.SEVERE, "giveall.yml illisible, l'ancien menu reste en place", e);
             player.sendMessage(messages.get("ega.reload-failed"));
             return;
         }
@@ -100,12 +100,12 @@ final class EasyGive implements CommandExecutor {
         player.sendMessage(messages.get("ega.reloaded", "%count%", String.valueOf(menu.itemCount())));
     }
 
-    /** Au démarrage : un easygiveall.yml illisible laisse un menu vide plutôt que d'empêcher le plugin de se charger. */
+    /** Au démarrage : un giveall.yml illisible laisse un menu vide plutôt que d'empêcher le plugin de se charger. */
     private GiveSettings loadSettings() {
         try {
             return GiveSettings.load(plugin);
         } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().log(Level.SEVERE, "easygiveall.yml illisible, le menu /ega est vide", e);
+            plugin.getLogger().log(Level.SEVERE, "giveall.yml illisible, le menu /giveall est vide", e);
             return new GiveSettings("&lStaff &8| Menu de give", 30, "Annuler", true, List.of());
         }
     }

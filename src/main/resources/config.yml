@@ -10,11 +10,11 @@
 #                                            minecraft:entity.player.levelup).
 #   /ps <joueur> <catégorie> [volume] [pitch]  Joue le son d'une catégorie de la section sons plus bas
 #                                            (/ps Cry recompense). Le volume et le pitch tapés l'emportent.
-#   /ega, /easygiveall                       Menu où le staff se donne des items (réglé dans easygiveall.yml).
-#   /ega <commande avec %player%>            Lance la commande depuis la console pour chaque joueur connecté :
+#   /giveall                       Menu où le staff se donne des items (réglé dans giveall.yml).
+#   /giveall <commande avec %player%>            Lance la commande depuis la console pour chaque joueur connecté :
 #                                            %player% devient son pseudo, %me% celui du staff. Réservé aux joueurs.
-#   /ega reload                              Relit easygiveall.yml et messages.yml.
-#   /shcommands reload                       Relit config.yml, messages.yml et easygiveall.yml. Si l'un des trois est
+#   /giveall reload                              Relit giveall.yml et messages.yml.
+#   /shcommands reload                       Relit config.yml, messages.yml et giveall.yml. Si l'un des trois est
 #                                            invalide, rien n'est remplacé et le message donne le fichier et l'erreur.
 #                                            reseau.actif demande un redémarrage. Marche depuis la console.
 #   Sans argument, /shcommands affiche les sous-commandes permises.
@@ -24,15 +24,15 @@
 #   shcommands.broadcast                     /sbc (op par défaut).
 #   shcommands.admin                         Toutes les sous-commandes de /shcommands (op par défaut).
 #   shcommands.admin.reload                  /shcommands reload (op par défaut).
-#   shcommands.giveall                       Menu et commande de /ega (op par défaut).
-#   shcommands.giveall.menu                  /ega : ouvrir le menu (op par défaut). Exigée pour utiliser /ega.
-#   shcommands.giveall.command               /ega <commande> (op par défaut).
-#   /ega reload demande shcommands.admin.reload (voir plus haut).
+#   shcommands.giveall                       Menu et commande de /giveall (op par défaut).
+#   shcommands.giveall.menu                  /giveall : ouvrir le menu (op par défaut). Exigée pour utiliser /giveall.
+#   shcommands.giveall.command               /giveall <commande> (op par défaut).
+#   /giveall reload demande shcommands.admin.reload (voir plus haut).
 #
 # Les messages sont dans messages.yml.
 
 # Avec SHNetwork, un joueur connecté sur un autre serveur du réseau reçoit le message (/sm, /sbc), le son ou la commande de
-# /ega là où il se trouve : la commande est exécutée par la console de son serveur, une seule fois. Sans SHNetwork,
+# /giveall là où il se trouve : la commande est exécutée par la console de son serveur, une seule fois. Sans SHNetwork,
 # ou à false, seuls les joueurs de ce serveur sont atteints. Se lit au démarrage.
 reseau:
   actif: true

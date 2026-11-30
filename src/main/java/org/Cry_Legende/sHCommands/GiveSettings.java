@@ -10,21 +10,21 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Contenu d'easygiveall.yml : réglages du menu /ega et items proposés. */
+/** Contenu d'giveall.yml : réglages du menu /giveall et items proposés. */
 record GiveSettings(String title, int timeLimit, String cancel, boolean logs, List<GiveItem> items) {
 
     private static final int MAX_ITEMS = 54;
 
     /**
-     * Lit easygiveall.yml (créé au premier démarrage). Un item invalide est signalé dans la console et ignoré.
+     * Lit giveall.yml (créé au premier démarrage). Un item invalide est signalé dans la console et ignoré.
      *
      * @throws IOException                 fichier illisible
      * @throws InvalidConfigurationException YAML mal formé
      */
     static GiveSettings load(JavaPlugin plugin) throws IOException, InvalidConfigurationException {
-        File file = new File(plugin.getDataFolder(), "easygiveall.yml");
+        File file = new File(plugin.getDataFolder(), "giveall.yml");
         if (!file.exists()) {
-            plugin.saveResource("easygiveall.yml", false);
+            plugin.saveResource("giveall.yml", false);
         }
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.load(file);
@@ -38,12 +38,12 @@ record GiveSettings(String title, int timeLimit, String cancel, boolean logs, Li
                 try {
                     items.add(GiveItem.load(id, entry));
                 } catch (IllegalArgumentException e) {
-                    plugin.getLogger().warning("easygiveall.yml : l'item \"" + id + "\" est ignoré (" + e.getMessage() + ").");
+                    plugin.getLogger().warning("giveall.yml : l'item \"" + id + "\" est ignoré (" + e.getMessage() + ").");
                 }
             }
         }
         if (items.size() > MAX_ITEMS) {
-            plugin.getLogger().warning("easygiveall.yml : le menu tient " + MAX_ITEMS + " items, les suivants sont ignorés.");
+            plugin.getLogger().warning("giveall.yml : le menu tient " + MAX_ITEMS + " items, les suivants sont ignorés.");
             items = new ArrayList<>(items.subList(0, MAX_ITEMS));
         }
         return new GiveSettings(

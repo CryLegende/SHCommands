@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Un item du menu /ega : son icône, la commande console qu'il lance et ce qu'il faut saisir pour la compléter. */
+/** Un item du menu /giveall : son icône, la commande console qu'il lance et ce qu'il faut saisir pour la compléter. */
 record GiveItem(String id, String name, ItemStack icon, String command, Map<String, Modifier> modifiers) {
 
     private static final Pattern PLACEHOLDER = Pattern.compile("%([A-Za-z0-9_.-]+)%");
@@ -33,7 +33,7 @@ record GiveItem(String id, String name, ItemStack icon, String command, Map<Stri
     }
 
     /**
-     * Lit l'entrée {@code items.<id>} d'easygiveall.yml.
+     * Lit l'entrée {@code items.<id>} d'giveall.yml.
      *
      * @throws IllegalArgumentException si l'entrée est inutilisable ; le message dit pourquoi
      */

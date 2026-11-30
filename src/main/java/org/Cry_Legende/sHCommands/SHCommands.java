@@ -204,7 +204,7 @@ public class SHCommands extends JavaPlugin {
         if (!Bukkit.getPluginManager().isPluginEnabled("SHNetwork")) return;
         try {
             remote = ShNetworkTargets.open();
-            getLogger().info("SHNetwork détecté : /sm, /ps et /ega atteignent les joueurs de tout le réseau.");
+            getLogger().info("SHNetwork détecté : /sm, /ps et /giveall atteignent les joueurs de tout le réseau.");
         } catch (RuntimeException | LinkageError e) {
             remote = null;
             getLogger().log(Level.SEVERE, "SHNetwork présent mais inutilisable, commandes locales à ce serveur : " + e);
