@@ -10,10 +10,10 @@
 #                                            minecraft:entity.player.levelup).
 #   /ps <joueur> <catégorie> [volume] [pitch]  Joue le son d'une catégorie de la section sons plus bas
 #                                            (/ps Cry recompense). Le volume et le pitch tapés l'emportent.
-#   /giveall                       Menu où le staff se donne des items (réglé dans giveall.yml).
-#   /giveall <commande avec %player%>            Lance la commande depuis la console pour chaque joueur connecté :
+#   /giveall                                 Menu où le staff se donne des items (réglé dans giveall.yml).
+#   /giveall <commande avec %player%>        Lance la commande depuis la console pour chaque joueur connecté :
 #                                            %player% devient son pseudo, %me% celui du staff. Réservé aux joueurs.
-#   /giveall reload                              Relit giveall.yml et messages.yml.
+#   /giveall reload                          Relit giveall.yml et messages.yml.
 #   /shcommands reload                       Relit config.yml, messages.yml et giveall.yml. Si l'un des trois est
 #                                            invalide, rien n'est remplacé et le message donne le fichier et l'erreur.
 #                                            reseau.actif demande un redémarrage. Marche depuis la console.
