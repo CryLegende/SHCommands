@@ -4,7 +4,7 @@
 
 # SHCommands
 
-*Commandes utilitaires : /sm envoie un message coloré à un joueur, /sbc à tout le serveur, /ps lui joue un son, /ega donne des items depuis un menu ou lance une commande pour tous les joueurs.*
+*Commandes utilitaires : messages colorés (/sm, /sbc), sons et palette de sons (/ps), give du staff et commande pour tous les joueurs (/ega).*
 
 <img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale-3aa655?style=for-the-badge" alt="SkyHand Opale">
 
@@ -14,7 +14,9 @@
 
 ## Présentation
 
-Commandes utilitaires : /sm envoie un message coloré à un joueur, /sbc à tout le serveur, /ps lui joue un son, /ega (ou /easygiveall) donne des items depuis un menu ou lance une commande pour tous les joueurs connectés. Remplace EasyGiveAll.
+Commandes utilitaires : messages colorés (/sm, /sbc), sons et palette de sons (/ps), give du staff et commande pour tous les joueurs (/ega).
+
+`/sm` envoie un message coloré à un joueur, `/sbc` le même à tout le serveur, `/ps` lui joue un son ou une catégorie de la palette de sons, `/ega` (ou `/easygiveall`) donne des items depuis un menu ou lance une commande pour tous les joueurs connectés.
 
 Utilisé sur : **Opale**.
 
@@ -28,14 +30,17 @@ Utilisé sur : **Opale**.
 
 Avec **SHNetwork** (facultatif), un joueur connecté sur un autre serveur du réseau reçoit le message, le son ou la commande de `/ega` là où il se trouve : la commande est exécutée par la console de son serveur, une seule fois, et les placeholders du message sont résolus pour lui. Pour `/ega <commande>`, les joueurs de ce serveur la reçoivent d'ici, ceux des autres serveurs par `runFor` de SHNetwork (attendue jusqu'à ce que le joueur soit prêt, gardée jusqu'à sa prochaine connexion s'il est en transit). Le menu reste local : le staff se donne les items sur le serveur où il se trouve. Sans SHNetwork, ou avec `reseau.actif: false`, seuls les joueurs du serveur sont atteints.
 
+## Dépendances
+
+- Optionnelles : `SHNetwork` (mode réseau)
+
 ## Commandes
 
 | Commande | Alias | Description | Permission |
 |---|---|---|---|
-| `/sm <joueur> <message>` | — | Envoie un message coloré à un joueur (codes `&` et `&#rrggbb`, `
-`, `[/commande]` et `[adresse.fr]` cliquables) | `shcommands.use` |
+| `/sm <joueur> <message>` | — | Envoie un message coloré à un joueur (codes `&` et `&#rrggbb`, `\n` ou `%nl%` pour un retour à la ligne, `[/commande]` et `[adresse.fr]` cliquables) | `shcommands.use` |
 | `/sbc <message>` | — | Même message pour tous les joueurs connectés, avec une copie dans la console | `shcommands.broadcast` |
-| `/ps <joueur> <son> [volume] [pitch]` | — | Joue un son pour un joueur | `shcommands.use` |
+| `/ps <joueur> <son ou catégorie> [volume] [pitch]` | — | Joue un son, ou le son d'une catégorie de la section `sons` de `config.yml`, pour un joueur | `shcommands.use` |
 | `/easygiveall` | `/ega` | Menu de give du staff, ou commande lancée pour chaque joueur connecté | `shcommands.giveall.menu` |
 | `/shcommands reload` | — | Relit `config.yml`, `messages.yml` et `easygiveall.yml`. Si l'un des trois est invalide, rien n'est remplacé. | `shcommands.admin.reload` |
 
@@ -53,7 +58,7 @@ Avec **SHNetwork** (facultatif), un joueur connecté sur un autre serveur du ré
 
 ## Configuration
 
-Fichiers par défaut :
+Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'ouvrir :
 
 <pre>
 plugins/SHCommands/
