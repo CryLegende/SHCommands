@@ -106,7 +106,7 @@ final class EasyGive implements CommandExecutor {
             return GiveSettings.load(plugin);
         } catch (IOException | InvalidConfigurationException e) {
             plugin.getLogger().log(Level.SEVERE, "giveall.yml illisible, le menu /giveall est vide", e);
-            return new GiveSettings("&lStaff &8| Menu de give", 30, "Annuler", true, List.of());
+            return new GiveSettings("&lStaff &8| Menu de give", 30, "Annuler", true, GiveSettings.FILLER, List.of());
         }
     }
 }

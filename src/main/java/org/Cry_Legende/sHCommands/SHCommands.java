@@ -10,9 +10,16 @@ import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -26,10 +33,17 @@ public class SHCommands extends JavaPlugin {
     private RemoteTargets remote;
     /** Catégories de la charte des sons (section sons de config.yml), relues au rechargement. */
     private volatile Sons sons;
+    /** Réglages de config.yml, complétés par les options nouvelles du jar. */
+    private volatile YamlConfiguration config = new YamlConfiguration();
 
     @Override
     public void onEnable() {
-        saveDefaultConfig();
+        try {
+            config = FichierConfig.charger(this, "config.yml");
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().log(Level.SEVERE, "config.yml illisible, valeurs du jar utilisées : " + e.getMessage());
+            config = jarDefaults("config.yml");
+        }
         messages = new Messages(this);
         reloadSons();
         enableNetwork();
@@ -176,8 +190,8 @@ public class SHCommands extends JavaPlugin {
             if (!typed.isEmpty()) {
                 String prefix = typed.startsWith("minecraft:") ? typed.substring("minecraft:".length()) : typed;
                 int sounds = 0;
-                for (Sound sound : Registry.SOUND_EVENT) {
-                    String key = sound.getKey().getKey();
+                for (NamespacedKey soundKey : (Iterable<NamespacedKey>) Registry.SOUND_EVENT.keyStream()::iterator) {
+                    String key = soundKey.getKey();
                     if (key.startsWith(prefix)) {
                         found.add(key);
                         if (++sounds >= 40) {
@@ -188,6 +202,26 @@ public class SHCommands extends JavaPlugin {
             }
             return found;
         });
+    }
+
+    @Override
+    public FileConfiguration getConfig() {
+        return config;
+    }
+
+    /** Relit config.yml, complété par les options nouvelles du jar ; l'ancien reste en place sur une erreur. */
+    void reloadConfigFile() throws IOException, InvalidConfigurationException {
+        config = FichierConfig.charger(this, "config.yml");
+    }
+
+    /** Fichier vide dont les valeurs par défaut sont celles du jar, quand le fichier du serveur est illisible. */
+    YamlConfiguration jarDefaults(String name) {
+        YamlConfiguration empty = new YamlConfiguration();
+        InputStream in = getResource(name);
+        if (in != null) {
+            empty.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)));
+        }
+        return empty;
     }
 
     /** Relit la section sons de config.yml (catégories de la charte jouées par /ps). */
@@ -219,18 +253,8 @@ public class SHCommands extends JavaPlugin {
         return PlaceholderAPI.setPlaceholders(player, text);
     }
 
-    /** Son lu en commande : ancien nom (ENTITY_PLAYER_LEVELUP) ou clé (minecraft:entity.player.levelup). */
+    /** Son lu en commande : ancien nom (ENTITY_PLAYER_LEVELUP) ou clé (minecraft:entity.player.levelup) ; null si inconnu. */
     static Sound sound(String raw) {
-        if (raw == null || raw.isBlank()) return null;
-        String s = raw.trim();
-        if (s.indexOf(':') >= 0 || s.indexOf('.') >= 0) {
-            NamespacedKey key = NamespacedKey.fromString(s.toLowerCase(Locale.ROOT));
-            return key == null ? null : Registry.SOUND_EVENT.get(key);
-        }
-        try {
-            return (Sound) Sound.class.getField(s.toUpperCase(Locale.ROOT)).get(null);
-        } catch (ReflectiveOperationException | ClassCastException e) {
-            return null;
-        }
+        return NomsJeu.son(raw, null, null);
     }
 }

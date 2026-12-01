@@ -7,6 +7,7 @@
 #   time-limit    Secondes sans réponse avant que la saisie en cours soit abandonnée (remis à zéro à chaque réponse).
 #   cancel-word   Mot à taper dans le chat pour abandonner (majuscules ou minuscules).
 #   logs          Écrit chaque give dans le journal.
+#   filler        Item des cases vides du menu (identifiant du jeu, ex. black_stained_glass_pane).
 #
 # items.<id> : un item du menu, dans l'ordre du fichier (54 au plus).
 #   name          Nom affiché dans le menu et dans le journal, codes couleur avec &.
@@ -24,6 +25,7 @@ menu:
   time-limit: 30
   cancel-word: Annuler
   logs: true
+  filler: BLACK_STAINED_GLASS_PANE
 items:
   diamant:
     name: '&bDiamants'

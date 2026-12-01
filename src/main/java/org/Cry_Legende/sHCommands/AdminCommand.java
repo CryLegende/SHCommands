@@ -71,7 +71,13 @@ final class AdminCommand implements TabExecutor {
             sender.sendMessage(messages.get("admin-reload-error", "%file%", "giveall.yml", "%error%", String.valueOf(e.getMessage())));
             return;
         }
-        plugin.reloadConfig();
+        try {
+            plugin.reloadConfigFile();
+        } catch (IOException | InvalidConfigurationException e) {
+            plugin.getLogger().warning("Rechargement refusé, configuration précédente gardée (config.yml : " + e.getMessage() + ").");
+            sender.sendMessage(messages.get("admin-reload-error", "%file%", "config.yml", "%error%", String.valueOf(e.getMessage())));
+            return;
+        }
         plugin.reloadSons();
         messages.reload();
         sender.sendMessage(messages.get("admin-reloaded", "%count%", String.valueOf(items)));

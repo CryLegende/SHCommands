@@ -66,7 +66,7 @@ final class GiveMenu implements Listener {
         Inventory inventory = Bukkit.createInventory(holder, size, GiveItem.text(current.title()));
         holder.inventory = inventory;
 
-        ItemStack filler = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
+        ItemStack filler = new ItemStack(current.filler());
         ItemMeta meta = filler.getItemMeta();
         meta.displayName(Component.space());
         filler.setItemMeta(meta);

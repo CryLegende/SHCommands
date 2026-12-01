@@ -1,33 +1,31 @@
 package org.Cry_Legende.sHCommands;
 
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 /** Contenu d'giveall.yml : réglages du menu /giveall et items proposés. */
-record GiveSettings(String title, int timeLimit, String cancel, boolean logs, List<GiveItem> items) {
+record GiveSettings(String title, int timeLimit, String cancel, boolean logs, Material filler, List<GiveItem> items) {
 
     private static final int MAX_ITEMS = 54;
+    /** Vitre des cases vides quand menu.filler manque ou est inconnu. */
+    static final Material FILLER = Material.BLACK_STAINED_GLASS_PANE;
 
     /**
-     * Lit giveall.yml (créé au premier démarrage). Un item invalide est signalé dans la console et ignoré.
+     * Lit giveall.yml (créé au premier démarrage, complété par les réglages nouveaux du jar, jamais par ses items
+     * d'exemple). Un item invalide est signalé dans la console et ignoré.
      *
      * @throws IOException                 fichier illisible
      * @throws InvalidConfigurationException YAML mal formé
      */
     static GiveSettings load(JavaPlugin plugin) throws IOException, InvalidConfigurationException {
-        File file = new File(plugin.getDataFolder(), "giveall.yml");
-        if (!file.exists()) {
-            plugin.saveResource("giveall.yml", false);
-        }
-        YamlConfiguration yaml = new YamlConfiguration();
-        yaml.load(file);
+        YamlConfiguration yaml = FichierConfig.charger(plugin, "giveall.yml", "items");
 
         List<GiveItem> items = new ArrayList<>();
         ConfigurationSection section = yaml.getConfigurationSection("items");
@@ -51,6 +49,12 @@ record GiveSettings(String title, int timeLimit, String cancel, boolean logs, Li
             Math.max(1, yaml.getInt("menu.time-limit", 30)),
             yaml.getString("menu.cancel-word", "Annuler"),
             yaml.getBoolean("menu.logs", true),
+            filler(yaml, plugin),
             List.copyOf(items));
+    }
+
+    private static Material filler(YamlConfiguration yaml, JavaPlugin plugin) {
+        Material filler = NomsJeu.materiau(yaml.getString("menu.filler"), plugin.getLogger(), "giveall.yml menu.filler");
+        return filler != null && filler.isItem() ? filler : FILLER;
     }
 }
