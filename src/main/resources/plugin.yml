@@ -1,7 +1,7 @@
 name: SHCommands
 version: '${project.version}'
 main: org.Cry_Legende.sHCommands.SHCommands
-api-version: '1.20'
+api-version: '1.21'
 author: Cry_Legende
 description: "Commandes utilitaires : messages colorés (/sm, /sbc), sons et palette de sons (/ps), give du staff et commande pour tous les joueurs (/giveall)."
 # SHNetwork est facultatif : sans lui, seuls les joueurs de ce serveur sont atteints.
