@@ -3,7 +3,7 @@ version: '${project.version}'
 main: org.Cry_Legende.sHCommands.SHCommands
 api-version: '1.21'
 author: Cry_Legende
-description: "Commandes utilitaires : messages colorés (/sm, /sbc), sons et palette de sons (/ps), give du staff et commande pour tous les joueurs (/giveall)."
+description: "Commandes utilitaires : messages colorés (/sm, /sbc), sons et palette de sons (/ps), commande lancée pour tous les joueurs (/giveall)."
 # SHNetwork est facultatif : sans lui, seuls les joueurs de ce serveur sont atteints.
 softdepend:
   - SHNetwork
@@ -23,9 +23,9 @@ commands:
     description: Joue un son pour un joueur
     usage: /<command> <joueur> <son ou catégorie> [<volume>] [<pitch>]
   giveall:
-    description: Menu de give du staff ; avec une commande, la lance pour chaque joueur connecté
-    usage: /<command> [<commande avec %player%>]
-    permission: shcommands.giveall.menu
+    description: Lance une commande pour chaque joueur connecté
+    usage: /<command> <commande avec %player%>
+    permission: shcommands.giveall.command
 
 permissions:
   shcommands.use:
@@ -43,14 +43,10 @@ permissions:
     description: Recharger la configuration avec /shcommands reload
     default: op
   shcommands.giveall:
-    description: Donne accès à toutes les fonctions de /giveall (menu et commande pour chaque joueur)
+    description: Utiliser /giveall
     default: op
     children:
-      shcommands.giveall.menu: true
       shcommands.giveall.command: true
-  shcommands.giveall.menu:
-    description: Ouvre le menu de give de /giveall
-    default: op
   shcommands.giveall.command:
     description: Lance une commande pour chaque joueur connecté avec /giveall
     default: op

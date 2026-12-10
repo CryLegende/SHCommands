@@ -40,7 +40,7 @@ final class GiveAll {
         String typed = String.join(" ", args);
         String me = staff.getName();
         if (clean(typed).isEmpty()) {
-            staff.sendMessage(messages.get("ega.unknown"));
+            staff.sendMessage(messages.get("ega.usage"));
             return;
         }
 

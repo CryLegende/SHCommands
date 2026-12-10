@@ -18,12 +18,10 @@ final class AdminCommand implements TabExecutor {
 
     private final SHCommands plugin;
     private final Messages messages;
-    private final EasyGive easyGive;
 
-    AdminCommand(SHCommands plugin, Messages messages, EasyGive easyGive) {
+    AdminCommand(SHCommands plugin, Messages messages) {
         this.plugin = plugin;
         this.messages = messages;
-        this.easyGive = easyGive;
     }
 
     @Override
@@ -41,11 +39,11 @@ final class AdminCommand implements TabExecutor {
     }
 
     /**
-     * Relit config.yml, messages.yml et giveall.yml. Les trois sont d'abord lus en mode strict : si l'un est
+     * Relit config.yml et messages.yml. Les deux sont d'abord lus en mode strict : si l'un est
      * invalide, rien n'est remplacé. reseau.actif n'est lu qu'au démarrage.
      */
     private void reload(CommandSender sender) {
-        for (String name : new String[] {"config.yml", "messages.yml", "giveall.yml"}) {
+        for (String name : new String[] {"config.yml", "messages.yml"}) {
             File file = new File(plugin.getDataFolder(), name);
             if (!file.exists()) {
                 continue;
@@ -63,14 +61,6 @@ final class AdminCommand implements TabExecutor {
                 return;
             }
         }
-        int items;
-        try {
-            items = easyGive.reloadSettings();
-        } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().warning("Rechargement refusé, ancien menu gardé (giveall.yml : " + e.getMessage() + ").");
-            sender.sendMessage(messages.get("admin-reload-error", "%file%", "giveall.yml", "%error%", String.valueOf(e.getMessage())));
-            return;
-        }
         try {
             plugin.reloadConfigFile();
         } catch (IOException | InvalidConfigurationException e) {
@@ -80,7 +70,7 @@ final class AdminCommand implements TabExecutor {
         }
         plugin.reloadSons();
         messages.reload();
-        sender.sendMessage(messages.get("admin-reloaded", "%count%", String.valueOf(items)));
+        sender.sendMessage(messages.get("admin-reloaded"));
     }
 
     @Override

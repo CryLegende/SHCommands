@@ -25,7 +25,7 @@ ps-invalid-pitch: "&7&l« &c&lSH &8&l» &7Pitch invalide (doit être un nombre, 
 # /shcommands sans argument ou avec une sous-commande inconnue. %subcommands% : sous-commandes permises.
 admin-usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/shcommands <%subcommands%>"
 # /shcommands reload. %count% : items du menu /giveall
-admin-reloaded: "&7&l« &a&lSH &8&l» &7Configuration &arechargée&7 (&a%count% &7items dans le menu). &8(reseau.actif demande un redémarrage)"
+admin-reloaded: "&7&l« &a&lSH &8&l» &7Configuration &arechargée &8(reseau.actif demande un redémarrage)"
 # /shcommands reload refusé : %file% = fichier invalide, %error% = cause. La configuration précédente reste en place.
 admin-reload-error: "&7&l« &c&lSH &8&l» &7Rechargement &crefusé &7(%file% : %error%). La configuration précédente reste en place."
 
@@ -33,26 +33,11 @@ admin-reload-error: "&7&l« &c&lSH &8&l» &7Rechargement &crefusé &7(%file% : %
 ega:
   # Lancé par la console
   console: "&7&l« &c&lSH &8&l» &7Cette commande est réservée aux joueurs."
-  # Sans la permission de la sous-commande utilisée
+  # Sans la permission de la commande
   noperm: "&7&l« &c&lSH &8&l» &7Vous n'avez pas la permission d'accéder à cette commande."
-  # /giveall <mot> : seul reload existe avec un seul argument
-  unknown: "&7&l« &c&lSH &8&l» &7Cette commande n'existe pas."
+  # /giveall sans commande, ou avec un seul mot
+  usage: "&7&l« &c&lSH &8&l» &7Usage : &c/giveall <commande avec %player%>"
   # /giveall <commande> sans SHNetwork. %command% : la commande tapée
   giveall: "&7&l« &a&lSH &8&l» &7Vous avez envoyé la commande '&a%command%&7' sur le serveur."
   # /giveall <commande> avec SHNetwork. %count% : joueurs atteints sur tout le réseau
   giveall-network: "&7&l« &a&lSH &8&l» &7Vous avez envoyé la commande '&a%command%&7' sur le réseau (&a%count% &7joueurs)."
-  # /giveall reload. %count% : items du menu
-  reloaded: "&7&l« &a&lSH &8&l» &7Configuration rechargée (&a%count% &7items dans le menu)."
-  reload-failed: "&7&l« &c&lSH &8&l» &7giveall.yml est illisible, l'ancien menu reste en place (voir la console)."
-  # Menu : questions posées dans le chat. %modifier% : le paramètre demandé
-  todo-NONE: "&7&l« &e&lSH &8&l» &7Merci d'entrer une valeur pour le paramètre : &e%modifier%"
-  todo-ANY: "&7&l« &e&lSH &8&l» &7Merci d'entrer un nombre pour le paramètre : &e%modifier%"
-  todo-RANGE: "&7&l« &e&lSH &8&l» &7Merci d'entrer un nombre compris entre &e%min% &7et &e%max% &7pour le paramètre : &e%modifier%"
-  todo-CONNECTED: "&7&l« &e&lSH &8&l» &7Merci d'entrer le pseudo d'un joueur connecté pour le paramètre : &e%modifier%"
-  todo-VALUES: "&7&l« &e&lSH &8&l» &7Merci d'entrer une des valeurs suivantes (sensible à la casse) : &e%values%"
-  todo-REASON: "&7&l« &e&lSH &8&l» &7Merci d'entrer une raison pour ce give."
-  todo-notValid: "&7&l« &c&lSH &8&l» &7Le paramètre entré n'est pas valide."
-  # %item% : nom de l'item choisi dans le menu
-  item-given: "&7&l« &a&lSH &8&l» &7L'item &e%item% &7a bien été donné."
-  already-give: "&7&l« &c&lSH &8&l» &7Vous cherchez déjà à recevoir un item."
-  cancelled: "&7&l« &e&lSH &8&l» &7Vous n'êtes plus en train de vous give un item."

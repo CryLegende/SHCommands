@@ -49,7 +49,7 @@ public class SHCommands extends JavaPlugin {
         enableNetwork();
         EasyGive easyGive = new EasyGive(this, messages, remote);
         easyGive.register();
-        AdminCommand admin = new AdminCommand(this, messages, easyGive);
+        AdminCommand admin = new AdminCommand(this, messages);
         this.getCommand("shcommands").setExecutor(admin);
         this.getCommand("shcommands").setTabCompleter(admin);
 
