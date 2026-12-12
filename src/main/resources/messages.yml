@@ -10,6 +10,28 @@ sm-player-not-found: "&7&l« &c&lSH &8&l» &7Joueur non trouvé !"
 # /sbc
 sbc-usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/sbc <message>"
 
+# /st
+st-usage: "&7&l« &c&lSH &8&l» &7Utilisez &c/st [options] <joueur> <titre>[\\n<sous-titre>]"
+st-player-not-found: "&7&l« &c&lSH &8&l» &7Joueur non trouvé !"
+# %player% : le joueur qui a reçu le titre
+st-sent: "&7&l« &a&lSH &8&l» &7Titre envoyé à &a%player%&7."
+
+# /sbt
+sbt-usage: "&7&l« &c&lSH &8&l» &7Utilisez &c/sbt [options] <titre>[\\n<sous-titre>]"
+# %count% : joueurs de ce serveur qui l'ont reçu
+sbt-sent: "&7&l« &a&lSH &8&l» &7Titre envoyé à &a%count% &7joueur(s)."
+
+# /sa
+sa-usage: "&7&l« &c&lSH &8&l» &7Utilisez &c/sa <joueur> <texte>"
+sa-player-not-found: "&7&l« &c&lSH &8&l» &7Joueur non trouvé !"
+# %player% : le joueur qui a reçu la barre d'action
+sa-sent: "&7&l« &a&lSH &8&l» &7Barre d'action envoyée à &a%player%&7."
+
+# /sba
+sba-usage: "&7&l« &c&lSH &8&l» &7Utilisez &c/sba <texte>"
+# %count% : joueurs de ce serveur qui l'ont reçue
+sba-sent: "&7&l« &a&lSH &8&l» &7Barre d'action envoyée à &a%count% &7joueur(s)."
+
 # Survol d'un [/commande] cliquable dans /sm et /sbc. %command% : la commande. Vide : rien au survol.
 click-hover: "&7Clic pour lancer &e%command%"
 # Survol d'une [adresse.fr] cliquable dans /sm et /sbc. %url% : l'adresse. Vide : rien au survol.

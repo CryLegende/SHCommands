@@ -6,20 +6,27 @@
 #                                            placeholders PlaceholderAPI résolus pour le joueur.
 #   /sbc <message>                           Même chose pour tous les joueurs connectés (placeholders de chacun), avec
 #                                            une copie dans la console.
+#   /st [options] <joueur> <titre>[\n<sous-titre>]
+#                                            Envoie un titre (et un sous-titre) à un joueur. Voir plus bas pour les
+#                                            options et le retour à la ligne.
+#   /sbt [options] <titre>[\n<sous-titre>]   Même chose pour tous les joueurs de ce serveur (placeholders de chacun).
+#   /sa <joueur> <texte>                     Envoie un texte en barre d'action à un joueur.
+#   /sba <texte>                             Même chose pour tous les joueurs de ce serveur.
 #   /ps <joueur> <son> [volume] [pitch]      Joue un son à un joueur (ancien nom ENTITY_PLAYER_LEVELUP ou clé
 #                                            minecraft:entity.player.levelup).
 #   /ps <joueur> <catégorie> [volume] [pitch]  Joue le son d'une catégorie de la section sons plus bas
 #                                            (/ps Cry recompense). Le volume et le pitch tapés l'emportent.
 #   /giveall <commande avec %player%>        Lance la commande depuis la console pour chaque joueur connecté :
 #                                            %player% devient son pseudo, %me% celui du staff. Réservé aux joueurs.
-#   /shcommands reload                       Relit config.yml et messages.yml. Si l'un des deux est
-#                                            invalide, rien n'est remplacé et le message donne le fichier et l'erreur.
-#                                            reseau.actif demande un redémarrage. Marche depuis la console.
+#   /shcommands reload                       Relit config.yml et messages.yml, et relance le cycle des rappels. Si
+#                                            l'un des deux est invalide, rien n'est remplacé et le message donne le
+#                                            fichier et l'erreur. reseau.actif demande un redémarrage. Marche depuis
+#                                            la console.
 #   Sans argument, /shcommands affiche les sous-commandes permises.
 #
 # Permissions :
-#   shcommands.use                           /sm et /ps (op par défaut ; la console les utilise toujours).
-#   shcommands.broadcast                     /sbc (op par défaut).
+#   shcommands.use                           /sm, /st, /sa et /ps (op par défaut ; la console les utilise toujours).
+#   shcommands.broadcast                     /sbc, /sbt et /sba (op par défaut).
 #   shcommands.admin                         Toutes les sous-commandes de /shcommands (op par défaut).
 #   shcommands.admin.reload                  /shcommands reload (op par défaut).
 #   shcommands.giveall                       /giveall (op par défaut).
@@ -27,11 +34,69 @@
 #
 # Les messages sont dans messages.yml.
 
-# Avec SHNetwork, un joueur connecté sur un autre serveur du réseau reçoit le message (/sm, /sbc), le son ou la commande de
-# /giveall là où il se trouve : la commande est exécutée par la console de son serveur, une seule fois. Sans SHNetwork,
-# ou à false, seuls les joueurs de ce serveur sont atteints. Se lit au démarrage.
+# Avec SHNetwork, un joueur connecté sur un autre serveur du réseau reçoit le message (/sm, /sbc), le titre (/st), la
+# barre d'action (/sa), le son ou la commande de /giveall là où il se trouve : la commande est exécutée par la console de
+# son serveur, une seule fois. /sbt et /sba n'atteignent jamais que les joueurs de ce serveur. Sans SHNetwork, ou à false,
+# seuls les joueurs de ce serveur sont atteints. Se lit au démarrage.
 reseau:
   actif: true
+
+# Titres de /st et /sbt. Le texte se tape après les options et le joueur : codes & et &#rrggbb, placeholders
+# PlaceholderAPI résolus pour chaque joueur qui le reçoit. \n, un vrai retour à la ligne ou %nl% sépare le titre du
+# sous-titre (/st Cry &c&lErreur\n&7Pas assez de SHCoins) ; un titre vide devant un sous-titre ne montre que le
+# sous-titre. Les options se tapent avant le joueur : -fadein=N, -stay=N et -fadeout=N règlent les durées en ticks pour
+# cet envoi ; toute autre option (-silent...) est acceptée et ignorée. Un texte vide une fois les placeholders résolus
+# n'envoie rien. Se relit avec /shcommands reload.
+# Durées par défaut d'un titre sans option, en ticks (20 ticks = 1 seconde).
+titres:
+  # Temps que le titre met à apparaître.
+  apparition: 20
+  # Temps pendant lequel il reste affiché.
+  duree: 20
+  # Temps qu'il met à disparaître.
+  disparition: 20
+
+# Titre et barre d'action montrés à un joueur quand il se connecte à ce serveur. Codes & et &#rrggbb, placeholders
+# PlaceholderAPI résolus pour lui. Un texte vide une fois les placeholders résolus ne montre rien. Se relit avec
+# /shcommands reload.
+accueil:
+  titre:
+    # true pour montrer le titre d'accueil.
+    actif: false
+    # Titre et sous-titre montrés à chaque connexion.
+    titre: ''
+    sous-titre: ''
+    # Titre et sous-titre d'un joueur qui n'est jamais venu sur ce serveur. Quand les deux sont vides, c'est le titre
+    # ci-dessus qui lui est montré.
+    premiere-connexion:
+      titre: ''
+      sous-titre: ''
+    # Ticks entre la connexion et l'apparition du titre. Un joueur parti avant ne reçoit rien.
+    delai: 20
+    # Durées du titre, en ticks : apparition, temps affiché, disparition.
+    apparition: 20
+    duree: 40
+    disparition: 20
+  barre:
+    # true pour montrer la barre d'action d'accueil.
+    actif: false
+    # Texte montré à chaque connexion.
+    texte: ''
+    # Texte d'un joueur qui n'est jamais venu sur ce serveur. Vide : c'est le texte ci-dessus qui lui est montré.
+    premiere-connexion: ''
+    # Ticks entre la connexion et l'apparition de la barre.
+    delai: 60
+
+# Lignes envoyées en barre d'action à tous les joueurs de ce serveur, l'une après l'autre dans l'ordre, puis de nouveau
+# depuis la première. Codes & et &#rrggbb, placeholders PlaceholderAPI résolus pour chaque joueur. Une ligne vide une
+# fois les placeholders résolus n'est pas envoyée à ce joueur. Un rechargement relance le cycle depuis la première ligne.
+rappels:
+  # true pour envoyer les lignes.
+  actif: false
+  # Secondes entre deux lignes.
+  intervalle: 300
+  # Exemple : lignes: ["&7Le vote rapporte des récompenses, tapez &e/vote", "&7Bonne partie sur &fSkyHand"]
+  lignes: []
 
 # La palette des sons SkyHand, jouée par commande : /ps <joueur> <catégorie>. Une catégorie = un son, un volume et une
 # hauteur (pitch), toujours les mêmes partout sur le serveur (votes, KOTH, lucky blocks, succès, quêtes...). Pour qu'un

@@ -61,6 +61,11 @@ final class Text {
                 .build());
     }
 
+    /** Texte d'un titre, d'un sous-titre ou d'une barre d'action : codes & et &#rrggbb, rien de cliquable. */
+    static Component simple(String text) {
+        return LEGACY.deserialize(text.replace('§', '&'));
+    }
+
     private static String url(String address) {
         return address.regionMatches(true, 0, "http", 0, 4) && address.contains("://") ? address : "https://" + address;
     }

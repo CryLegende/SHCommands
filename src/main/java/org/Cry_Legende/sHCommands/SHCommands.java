@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHCommands;
 
 import me.clip.placeholderapi.PlaceholderAPI;
+import org.Cry_Legende.sHCommands.ArgsTitre.Durees;
 import org.Cry_Legende.sHCommands.network.RemoteTargets;
 import org.Cry_Legende.sHCommands.network.ShNetworkTargets;
 import org.bukkit.Bukkit;
@@ -35,6 +36,10 @@ public class SHCommands extends JavaPlugin {
     private volatile Sons sons;
     /** Réglages de config.yml, complétés par les options nouvelles du jar. */
     private volatile YamlConfiguration config = new YamlConfiguration();
+    /** Durées par défaut de /st et /sbt (section titres de config.yml), relues au rechargement. */
+    private volatile Durees dureesTitres = new Durees(20, 20, 20);
+    private Accueil accueil;
+    private Rappels rappels;
 
     @Override
     public void onEnable() {
@@ -47,6 +52,11 @@ public class SHCommands extends JavaPlugin {
         messages = new Messages(this);
         reloadSons();
         enableNetwork();
+        accueil = new Accueil(this);
+        rappels = new Rappels(this);
+        getServer().getPluginManager().registerEvents(accueil, this);
+        reloadAffichages();
+        new CommandesTitres(this, messages, remote).register();
         EasyGive easyGive = new EasyGive(this, messages, remote);
         easyGive.register();
         AdminCommand admin = new AdminCommand(this, messages);
@@ -205,6 +215,13 @@ public class SHCommands extends JavaPlugin {
     }
 
     @Override
+    public void onDisable() {
+        if (rappels != null) {
+            rappels.arreter();
+        }
+    }
+
+    @Override
     public FileConfiguration getConfig() {
         return config;
     }
@@ -230,6 +247,23 @@ public class SHCommands extends JavaPlugin {
     }
 
     /**
+     * Relit les sections titres (durées par défaut de /st et /sbt), accueil (titre et barre d'action à la connexion) et
+     * rappels (lignes en barre d'action à intervalle régulier, minuterie relancée depuis la première ligne).
+     */
+    void reloadAffichages() {
+        FileConfiguration c = getConfig();
+        dureesTitres = new Durees(c.getInt("titres.apparition", 20), c.getInt("titres.duree", 20),
+            c.getInt("titres.disparition", 20));
+        accueil.recharger(c);
+        rappels.recharger(c);
+    }
+
+    /** Durées par défaut d'un titre envoyé par /st ou /sbt sans -fadein, -stay ni -fadeout. */
+    Durees dureesTitres() {
+        return dureesTitres;
+    }
+
+    /**
      * Passe en mode réseau si SHNetwork est installé et 'reseau.actif' est vrai. La classe qui touche à SHNetwork
      * n'est résolue qu'ici : sans lui, rien n'est chargé et les commandes restent locales.
      */
@@ -238,16 +272,16 @@ public class SHCommands extends JavaPlugin {
         if (!Bukkit.getPluginManager().isPluginEnabled("SHNetwork")) return;
         try {
             remote = ShNetworkTargets.open();
-            getLogger().info("SHNetwork détecté : /sm, /ps et /giveall atteignent les joueurs de tout le réseau.");
+            getLogger().info("SHNetwork détecté : /sm, /st, /sa, /ps et /giveall atteignent les joueurs de tout le réseau.");
         } catch (RuntimeException | LinkageError e) {
             remote = null;
             getLogger().log(Level.SEVERE, "SHNetwork présent mais inutilisable, commandes locales à ce serveur : " + e);
         }
     }
 
-    /** Placeholders PlaceholderAPI du joueur, si le plugin est là. */
-    private static String placeholders(Player player, String text) {
-        if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") == null) {
+    /** Placeholders PlaceholderAPI du joueur, si le plugin est là. À appeler sur le fil du joueur. */
+    static String placeholders(Player player, String text) {
+        if (text.indexOf('%') < 0 || Bukkit.getPluginManager().getPlugin("PlaceholderAPI") == null) {
             return text;
         }
         return PlaceholderAPI.setPlaceholders(player, text);
