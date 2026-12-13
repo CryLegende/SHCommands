@@ -1,6 +1,5 @@
 package org.Cry_Legende.sHCommands;
 
-import org.Cry_Legende.sHCommands.network.RemoteTargets;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -18,10 +17,10 @@ final class EasyGive implements CommandExecutor {
     private final Messages messages;
     private final GiveAll giveAll;
 
-    EasyGive(SHCommands plugin, Messages messages, RemoteTargets remote) {
+    EasyGive(SHCommands plugin, Messages messages) {
         this.plugin = plugin;
         this.messages = messages;
-        this.giveAll = new GiveAll(plugin, messages, remote);
+        this.giveAll = new GiveAll(plugin, messages);
     }
 
     /** Enregistre la commande. */

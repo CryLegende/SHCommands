@@ -3,11 +3,9 @@ version: '${project.version}'
 main: org.Cry_Legende.sHCommands.SHCommands
 api-version: '1.21'
 author: Cry_Legende
-description: "Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons et palette de sons (/ps), commande lancée pour tous les joueurs (/giveall)."
-# SHNetwork est facultatif : sans lui, seuls les joueurs de ce serveur sont atteints.
+description: "Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons et palette de sons (/ps), commande lancée pour tous les joueurs (/giveall), masquer les autres joueurs (/hide)."
 # PlaceholderAPI est facultatif : sans lui, les textes sont envoyés tels quels.
 softdepend:
-  - SHNetwork
   - PlaceholderAPI
 
 commands:
@@ -36,6 +34,9 @@ commands:
   ps:
     description: Joue un son pour un joueur
     usage: /<command> <joueur> <son ou catégorie> [<volume>] [<pitch>]
+  hide:
+    description: Masque les autres joueurs, ou les montre de nouveau
+    usage: /<command>
   giveall:
     description: Lance une commande pour chaque joueur connecté
     usage: /<command> <commande avec %player%>
@@ -48,6 +49,9 @@ permissions:
   shcommands.broadcast:
     description: Permet d'utiliser /sbc, /sbt et /sba
     default: op
+  shcommands.hide:
+    description: Permet d'utiliser /hide (masquer les autres joueurs)
+    default: true
   shcommands.admin:
     description: Toutes les sous-commandes de /shcommands
     default: op

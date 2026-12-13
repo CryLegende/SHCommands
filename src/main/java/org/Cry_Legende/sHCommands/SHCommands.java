@@ -2,8 +2,6 @@ package org.Cry_Legende.sHCommands;
 
 import me.clip.placeholderapi.PlaceholderAPI;
 import org.Cry_Legende.sHCommands.ArgsTitre.Durees;
-import org.Cry_Legende.sHCommands.network.RemoteTargets;
-import org.Cry_Legende.sHCommands.network.ShNetworkTargets;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -30,8 +28,6 @@ import java.util.logging.Level;
 public class SHCommands extends JavaPlugin {
 
     private Messages messages;
-    /** Joueurs des autres serveurs du réseau ; null sans SHNetwork. */
-    private RemoteTargets remote;
     /** Catégories de la charte des sons (section sons de config.yml), relues au rechargement. */
     private volatile Sons sons;
     /** Réglages de config.yml, complétés par les options nouvelles du jar. */
@@ -40,6 +36,7 @@ public class SHCommands extends JavaPlugin {
     private volatile Durees dureesTitres = new Durees(20, 20, 20);
     private Accueil accueil;
     private Rappels rappels;
+    private Visibilite visibilite;
 
     @Override
     public void onEnable() {
@@ -51,13 +48,15 @@ public class SHCommands extends JavaPlugin {
         }
         messages = new Messages(this);
         reloadSons();
-        enableNetwork();
         accueil = new Accueil(this);
         rappels = new Rappels(this);
         getServer().getPluginManager().registerEvents(accueil, this);
+        visibilite = new Visibilite(this, messages);
+        getServer().getPluginManager().registerEvents(visibilite, this);
+        getCommand("hide").setExecutor(visibilite);
         reloadAffichages();
-        new CommandesTitres(this, messages, remote).register();
-        EasyGive easyGive = new EasyGive(this, messages, remote);
+        new CommandesTitres(this, messages).register();
+        EasyGive easyGive = new EasyGive(this, messages);
         easyGive.register();
         AdminCommand admin = new AdminCommand(this, messages);
         this.getCommand("shcommands").setExecutor(admin);
@@ -77,9 +76,7 @@ public class SHCommands extends JavaPlugin {
                 String message = String.join(" ", args).substring(args[0].length() + 1);
                 Player target = Bukkit.getPlayerExact(args[0]);
                 if (target == null) {
-                    if (remote == null || !remote.relay(args[0], name -> "sm " + name + " " + message)) {
-                        sender.sendMessage(messages.get("sm-player-not-found"));
-                    }
+                    sender.sendMessage(messages.get("sm-player-not-found"));
                     return true;
                 }
                 // Placeholders d'abord : ils peuvent eux-mêmes contenir des couleurs ou des retours à la ligne
@@ -107,9 +104,6 @@ public class SHCommands extends JavaPlugin {
                 }
                 // Copie dans la console, comme une annonce classique
                 Bukkit.getConsoleSender().sendMessage(Text.parse(message, "", ""));
-                if (remote != null) {
-                    remote.broadcast(name -> "sm " + name + " " + message);
-                }
                 return true;
             }
         });
@@ -126,8 +120,7 @@ public class SHCommands extends JavaPlugin {
                     return true;
                 }
                 Player target = Bukkit.getPlayerExact(args[0]);
-                boolean here = target != null;
-                if (!here && (remote == null || !remote.knows(args[0]))) {
+                if (target == null) {
                     sender.sendMessage(messages.get("ps-player-not-found"));
                     return true;
                 }
@@ -163,14 +156,6 @@ public class SHCommands extends JavaPlugin {
                         sender.sendMessage(messages.get("ps-invalid-pitch"));
                         return true;
                     }
-                }
-                if (!here) {
-                    // Le son est contrôlé ici, joué par le serveur du joueur
-                    String rest = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
-                    if (!remote.relay(args[0], name -> "ps " + name + " " + rest)) {
-                        sender.sendMessage(messages.get("ps-player-not-found"));
-                    }
-                    return true;
                 }
                 // Une catégorie sans son dans la config ne joue rien
                 if (sound != null) {
@@ -256,27 +241,12 @@ public class SHCommands extends JavaPlugin {
             c.getInt("titres.disparition", 20));
         accueil.recharger(c);
         rappels.recharger(c);
+        visibilite.recharger(c);
     }
 
     /** Durées par défaut d'un titre envoyé par /st ou /sbt sans -fadein, -stay ni -fadeout. */
     Durees dureesTitres() {
         return dureesTitres;
-    }
-
-    /**
-     * Passe en mode réseau si SHNetwork est installé et 'reseau.actif' est vrai. La classe qui touche à SHNetwork
-     * n'est résolue qu'ici : sans lui, rien n'est chargé et les commandes restent locales.
-     */
-    private void enableNetwork() {
-        if (!getConfig().getBoolean("reseau.actif", true)) return;
-        if (!Bukkit.getPluginManager().isPluginEnabled("SHNetwork")) return;
-        try {
-            remote = ShNetworkTargets.open();
-            getLogger().info("SHNetwork détecté : /sm, /st, /sa, /ps et /giveall atteignent les joueurs de tout le réseau.");
-        } catch (RuntimeException | LinkageError e) {
-            remote = null;
-            getLogger().log(Level.SEVERE, "SHNetwork présent mais inutilisable, commandes locales à ce serveur : " + e);
-        }
     }
 
     /** Placeholders PlaceholderAPI du joueur, si le plugin est là. À appeler sur le fil du joueur. */

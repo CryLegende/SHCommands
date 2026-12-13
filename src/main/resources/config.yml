@@ -18,28 +18,23 @@
 #                                            (/ps Cry recompense). Le volume et le pitch tapés l'emportent.
 #   /giveall <commande avec %player%>        Lance la commande depuis la console pour chaque joueur connecté :
 #                                            %player% devient son pseudo, %me% celui du staff. Réservé aux joueurs.
+#   /hide                                    Masque les autres joueurs, ou les montre de nouveau (section visibilite).
 #   /shcommands reload                       Relit config.yml et messages.yml, et relance le cycle des rappels. Si
 #                                            l'un des deux est invalide, rien n'est remplacé et le message donne le
-#                                            fichier et l'erreur. reseau.actif demande un redémarrage. Marche depuis
+#                                            fichier et l'erreur. Marche depuis
 #                                            la console.
 #   Sans argument, /shcommands affiche les sous-commandes permises.
 #
 # Permissions :
 #   shcommands.use                           /sm, /st, /sa et /ps (op par défaut ; la console les utilise toujours).
 #   shcommands.broadcast                     /sbc, /sbt et /sba (op par défaut).
+#   shcommands.hide                          /hide (tout le monde par défaut).
 #   shcommands.admin                         Toutes les sous-commandes de /shcommands (op par défaut).
 #   shcommands.admin.reload                  /shcommands reload (op par défaut).
 #   shcommands.giveall                       /giveall (op par défaut).
 #   shcommands.giveall.command               /giveall <commande> (op par défaut).
 #
 # Les messages sont dans messages.yml.
-
-# Avec SHNetwork, un joueur connecté sur un autre serveur du réseau reçoit le message (/sm, /sbc), le titre (/st), la
-# barre d'action (/sa), le son ou la commande de /giveall là où il se trouve : la commande est exécutée par la console de
-# son serveur, une seule fois. /sbt et /sba n'atteignent jamais que les joueurs de ce serveur. Sans SHNetwork, ou à false,
-# seuls les joueurs de ce serveur sont atteints. Se lit au démarrage.
-reseau:
-  actif: true
 
 # Titres de /st et /sbt. Le texte se tape après les options et le joueur : codes & et &#rrggbb, placeholders
 # PlaceholderAPI résolus pour chaque joueur qui le reçoit. \n, un vrai retour à la ligne ou %nl% sépare le titre du
@@ -97,6 +92,18 @@ rappels:
   intervalle: 300
   # Exemple : lignes: ["&7Le vote rapporte des récompenses, tapez &e/vote", "&7Bonne partie sur &fSkyHand"]
   lignes: []
+
+# Masquer les autres joueurs : /hide cache à celui qui le tape tous les joueurs de ce serveur, les arrivants compris,
+# et les lui montre de nouveau quand il le retape. Son choix est gardé sur lui d'une connexion à l'autre. Se relit avec
+# /shcommands reload.
+visibilite:
+  # true pour activer /hide sur ce serveur.
+  actif: false
+  # Durée en ticks de la cécité qui accompagne le changement (0 : aucune).
+  cecite: 20
+  # Sons joués au masquage et à l'affichage ; vide ou none = aucun son.
+  son-masque: entity.villager.no
+  son-affiche: entity.villager.yes
 
 # La palette des sons SkyHand, jouée par commande : /ps <joueur> <catégorie>. Une catégorie = un son, un volume et une
 # hauteur (pitch), toujours les mêmes partout sur le serveur (votes, KOTH, lucky blocks, succès, quêtes...). Pour qu'un

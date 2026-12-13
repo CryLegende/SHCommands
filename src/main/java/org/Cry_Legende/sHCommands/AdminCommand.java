@@ -40,7 +40,7 @@ final class AdminCommand implements TabExecutor {
 
     /**
      * Relit config.yml et messages.yml. Les deux sont d'abord lus en mode strict : si l'un est
-     * invalide, rien n'est remplacé. reseau.actif n'est lu qu'au démarrage.
+     * invalide, rien n'est remplacé.
      */
     private void reload(CommandSender sender) {
         for (String name : new String[] {"config.yml", "messages.yml"}) {

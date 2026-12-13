@@ -2,7 +2,6 @@ package org.Cry_Legende.sHCommands;
 
 import org.Cry_Legende.sHCommands.ArgsTitre.Options;
 import org.Cry_Legende.sHCommands.ArgsTitre.Parties;
-import org.Cry_Legende.sHCommands.network.RemoteTargets;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -13,12 +12,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.UnaryOperator;
 import java.util.logging.Level;
 
 /**
- * /st et /sa pour un joueur, /sbt et /sba pour tous les joueurs de ce serveur. Les deux premières suivent un joueur
- * d'un autre serveur du réseau quand SHNetwork est là, comme /sm.
+ * /st et /sa pour un joueur, /sbt et /sba pour tous les joueurs de ce serveur.
  */
 final class CommandesTitres implements TabExecutor {
 
@@ -26,13 +23,10 @@ final class CommandesTitres implements TabExecutor {
 
     private final SHCommands plugin;
     private final Messages messages;
-    /** Joueurs des autres serveurs du réseau ; null sans SHNetwork. */
-    private final RemoteTargets remote;
 
-    CommandesTitres(SHCommands plugin, Messages messages, RemoteTargets remote) {
+    CommandesTitres(SHCommands plugin, Messages messages) {
         this.plugin = plugin;
         this.messages = messages;
-        this.remote = remote;
     }
 
     void register() {
@@ -78,13 +72,8 @@ final class CommandesTitres implements TabExecutor {
             Parties parties = ArgsTitre.parties(texte);
             Affichage.titre(plugin, cible, parties.titre(), parties.sousTitre(), options.durees(), 0);
         } else {
-            // Les options partent telles qu'elles ont été tapées : l'autre serveur applique ses propres durées par défaut
-            String tete = String.join(" ", Arrays.copyOfRange(args, 0, options.suite()));
-            String suite = ArgsTitre.enUneLigne(texte);
-            if (!relayer(pseudo, nom -> "st " + (tete.isEmpty() ? "" : tete + " ") + nom + " " + suite)) {
-                sender.sendMessage(messages.get("st-player-not-found"));
-                return;
-            }
+            sender.sendMessage(messages.get("st-player-not-found"));
+            return;
         }
         confirmer(sender, "st-sent", "%player%", cible != null ? cible.getName() : pseudo);
     }
@@ -118,11 +107,8 @@ final class CommandesTitres implements TabExecutor {
         if (cible != null) {
             Affichage.barre(plugin, cible, texte, 0);
         } else {
-            String suite = ArgsTitre.enUneLigne(texte);
-            if (!relayer(pseudo, nom -> "sa " + nom + " " + suite)) {
-                sender.sendMessage(messages.get("sa-player-not-found"));
-                return;
-            }
+            sender.sendMessage(messages.get("sa-player-not-found"));
+            return;
         }
         confirmer(sender, "sa-sent", "%player%", cible != null ? cible.getName() : pseudo);
     }
@@ -151,19 +137,6 @@ final class CommandesTitres implements TabExecutor {
     private void confirmer(CommandSender sender, String cle, String marqueur, String valeur) {
         if (sender instanceof Player) {
             sender.sendMessage(messages.get(cle, marqueur, valeur));
-        }
-    }
-
-    /** Fait exécuter la commande sur le serveur où se trouve le joueur. Faux s'il n'est nulle part ailleurs. */
-    private boolean relayer(String pseudo, UnaryOperator<String> commande) {
-        if (remote == null) {
-            return false;
-        }
-        try {
-            return remote.relay(pseudo, commande);
-        } catch (RuntimeException | LinkageError e) {
-            plugin.getLogger().log(Level.WARNING, "SHNetwork n'a pas pu relayer la commande pour " + pseudo + " : " + e);
-            return false;
         }
     }
 

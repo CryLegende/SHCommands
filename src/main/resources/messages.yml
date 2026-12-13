@@ -44,10 +44,15 @@ ps-invalid-sound: "&7&l« &c&lSH &8&l» &7Son invalide."
 ps-invalid-volume: "&7&l« &c&lSH &8&l» &7Volume invalide (doit être un nombre, ex: 1.0)."
 ps-invalid-pitch: "&7&l« &c&lSH &8&l» &7Pitch invalide (doit être un nombre, ex: 1.0)."
 
+# /hide
+hide-hidden: "&8&l« &e&lSH &8&l» &7Pouf, tous les joueurs ont disparu !"
+hide-shown: "&8&l« &e&lSH &8&l» &7Pouf, les joueurs sont de retour !"
+hide-players-only: "&7&l« &c&lSH &8&l» &7Commande réservée aux joueurs."
+
 # /shcommands sans argument ou avec une sous-commande inconnue. %subcommands% : sous-commandes permises.
 admin-usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/shcommands <%subcommands%>"
 # /shcommands reload. %count% : items du menu /giveall
-admin-reloaded: "&7&l« &a&lSH &8&l» &7Configuration &arechargée &8(reseau.actif demande un redémarrage)"
+admin-reloaded: "&7&l« &a&lSH &8&l» &7Configuration &arechargée"
 # /shcommands reload refusé : %file% = fichier invalide, %error% = cause. La configuration précédente reste en place.
 admin-reload-error: "&7&l« &c&lSH &8&l» &7Rechargement &crefusé &7(%file% : %error%). La configuration précédente reste en place."
 
@@ -59,7 +64,5 @@ ega:
   noperm: "&7&l« &c&lSH &8&l» &7Vous n'avez pas la permission d'accéder à cette commande."
   # /giveall sans commande, ou avec un seul mot
   usage: "&7&l« &c&lSH &8&l» &7Usage : &c/giveall <commande avec %player%>"
-  # /giveall <commande> sans SHNetwork. %command% : la commande tapée
+  # /giveall <commande>. %command% : la commande tapée
   giveall: "&7&l« &a&lSH &8&l» &7Vous avez envoyé la commande '&a%command%&7' sur le serveur."
-  # /giveall <commande> avec SHNetwork. %count% : joueurs atteints sur tout le réseau
-  giveall-network: "&7&l« &a&lSH &8&l» &7Vous avez envoyé la commande '&a%command%&7' sur le réseau (&a%count% &7joueurs)."

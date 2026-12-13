@@ -1,6 +1,5 @@
 package org.Cry_Legende.sHCommands;
 
-import org.Cry_Legende.sHCommands.network.RemoteTargets;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -10,20 +9,16 @@ import java.util.logging.Level;
 
 /**
  * /giveall &lt;commande&gt; : la commande est exécutée par la console pour chaque joueur connecté, {@code %player%} devenant
- * son pseudo et {@code %me%} celui du staff. Avec SHNetwork, les joueurs des autres serveurs la reçoivent de la
- * console de leur serveur, une fois chacun ; ceux de ce serveur la reçoivent d'ici.
+ * son pseudo et {@code %me%} celui du staff.
  */
 final class GiveAll {
 
     private final SHCommands plugin;
     private final Messages messages;
-    /** Joueurs des autres serveurs du réseau ; null sans SHNetwork. */
-    private final RemoteTargets remote;
 
-    GiveAll(SHCommands plugin, Messages messages, RemoteTargets remote) {
+    GiveAll(SHCommands plugin, Messages messages) {
         this.plugin = plugin;
         this.messages = messages;
-        this.remote = remote;
     }
 
     /** La commande console telle qu'elle sera lancée : sans les / de tête que la console n'attend pas. */
@@ -50,20 +45,7 @@ final class GiveAll {
             dispatch(line(typed, target.getName(), me));
         }
 
-        if (remote == null) {
-            staff.sendMessage(messages.get("ega.giveall", "%command%", typed));
-            return;
-        }
-        int elsewhere;
-        try {
-            elsewhere = remote.broadcast(name -> line(typed, name, me));
-        } catch (RuntimeException | LinkageError e) {
-            plugin.getLogger().log(Level.WARNING, "/giveall : SHNetwork n'a pas pu relayer \"" + typed + "\", seuls les joueurs de ce serveur l'ont reçue", e);
-            staff.sendMessage(messages.get("ega.giveall", "%command%", typed));
-            return;
-        }
-        plugin.getLogger().info(me + " : /giveall " + typed + " (" + here.size() + " joueur(s) ici, " + elsewhere + " ailleurs)");
-        staff.sendMessage(messages.get("ega.giveall-network", "%command%", typed, "%count%", String.valueOf(here.size() + elsewhere)));
+        staff.sendMessage(messages.get("ega.giveall", "%command%", typed));
     }
 
     private static String line(String typed, String player, String me) {
