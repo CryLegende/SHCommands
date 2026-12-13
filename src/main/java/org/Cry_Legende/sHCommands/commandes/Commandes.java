@@ -83,6 +83,10 @@ public final class Commandes implements TabExecutor {
 
     /** Les commandes chargées, et celles qu'un autre plugin a reprises depuis. */
     public void liste(CommandSender sender) {
+        plugin.surGlobal(() -> listeGlobale(sender));
+    }
+
+    private void listeGlobale(CommandSender sender) {
         List<String> noms = registre.names();
         plugin.messages().send(sender, "commandes.list",
             "%loaded-commands%", String.valueOf(noms.size()),

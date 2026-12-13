@@ -46,6 +46,7 @@ commands:
     description: Lance une commande seulement si une condition est vraie
     usage: /<command> <joueur> if|unless <condition> do <commande>
     aliases: [cc]
+    permission: shcommands.conditions
   shtoast:
     description: Envoie une notification de type progrès (toast) à un joueur ou à tout le serveur
     usage: /<command> <item> <TASK|GOAL|CHALLENGE> <joueur|global> <message>

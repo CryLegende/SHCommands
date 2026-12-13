@@ -251,7 +251,14 @@ public class SHCommands extends JavaPlugin {
     /** Un fichier de module, complété par les options nouvelles du jar ; illisible : les valeurs du jar. */
     private YamlConfiguration lireModule(String fichier) {
         try {
-            return FichierConfig.charger(this, fichier, contenus(fichier));
+            YamlConfiguration config = FichierConfig.charger(this, fichier, contenus(fichier));
+            // Le contenu est celui du serveur : une clé qui lui manque ne reprend jamais l'exemple du jar
+            if (config.getDefaults() instanceof YamlConfiguration defauts) {
+                for (String cle : contenus(fichier)) {
+                    defauts.set(cle, null);
+                }
+            }
+            return config;
         } catch (IOException | InvalidConfigurationException e) {
             getLogger().log(Level.SEVERE, fichier + " illisible, valeurs du jar utilisées : " + e.getMessage());
             return jarDefaults(fichier);
@@ -283,7 +290,20 @@ public class SHCommands extends JavaPlugin {
      *
      * @param modules noms des modules à relire ; vide pour tous, avec config.yml et messages.yml
      */
-    boolean rechargerFichiers(CommandSender sender, List<String> modules) {
+    void rechargerFichiers(CommandSender sender, List<String> modules) {
+        surGlobal(() -> rechargerFichiersGlobal(sender, modules));
+    }
+
+    /** Lance la tâche sur le fil global : la table des commandes et les minuteries ne se touchent que de là. */
+    public void surGlobal(Runnable tache) {
+        if (Bukkit.isGlobalTickThread()) {
+            tache.run();
+        } else {
+            Bukkit.getGlobalRegionScheduler().execute(this, tache);
+        }
+    }
+
+    private boolean rechargerFichiersGlobal(CommandSender sender, List<String> modules) {
         boolean tout = modules.isEmpty();
         List<String> fichiers = new ArrayList<>(List.of("messages.yml"));
         if (tout) {

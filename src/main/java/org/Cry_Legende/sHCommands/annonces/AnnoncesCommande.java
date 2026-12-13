@@ -116,6 +116,9 @@ public final class AnnoncesCommande implements TabExecutor {
         if (args.length > 2) {
             parseur = Bukkit.getPlayerExact(args[2]);
             if (parseur == null) {
+                parseur = Bukkit.getPlayer(args[2]);
+            }
+            if (parseur == null) {
                 sender.sendMessage(msg("player-not-found", "%player%", args[2]));
                 return;
             }
@@ -129,6 +132,9 @@ public final class AnnoncesCommande implements TabExecutor {
             return;
         }
         Player cible = Bukkit.getPlayerExact(args[1]);
+        if (cible == null) {
+            cible = Bukkit.getPlayer(args[1]);
+        }
         if (cible == null) {
             sender.sendMessage(msg("player-not-found", "%player%", args[1]));
             return;

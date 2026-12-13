@@ -103,6 +103,14 @@ public final class Conditions implements TabExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
+            if (!sender.hasPermission(DROIT_RELOAD)) {
+                sender.sendMessage(plugin.messages().get("no-permission"));
+            } else {
+                plugin.rechargerModule(sender, "conditions");
+            }
+            return true;
+        }
         if (!actif || !sender.hasPermission(DROIT)) {
             sender.sendMessage(plugin.messages().get("no-permission"));
             return true;
@@ -112,14 +120,6 @@ public final class Conditions implements TabExecutor, Listener {
             ancienneSignalee = true;
             plugin.getLogger().info("/ccmd appelée sous la forme préfixée /" + label + " par " + sender.getName()
                 + " : à remplacer par /ccmd, puis anciennes-formes: false dans conditions.yml quand plus rien ne l'utilise.");
-        }
-        if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
-            if (!sender.hasPermission(DROIT_RELOAD)) {
-                sender.sendMessage(plugin.messages().get("no-permission"));
-            } else {
-                plugin.rechargerModule(sender, "conditions");
-            }
-            return true;
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("cooldown")) {
             valeurs.marquer(args[1]);

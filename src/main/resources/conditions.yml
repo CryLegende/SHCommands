@@ -25,6 +25,9 @@
 #   -cooldown:<clé>-          secondes depuis le dernier /ccmd cooldown <clé> (43200 si jamais lancé, au plus). Perdu
 #                             au redémarrage.
 #
+# Alias : /cc. Un alias n'a qu'un propriétaire : si /clearchat (SHChatControl) le porte aussi et se charge avant, /cc
+# est à lui et seul /ccmd répond.
+#
 # Permissions : shcommands.conditions pour /ccmd (op par défaut, la console l'utilise toujours),
 # shcommands.admin.reload pour /ccmd reload. Se relit avec /shcommands reload.
 

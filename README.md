@@ -80,7 +80,7 @@ Chaque entrée de `commands-list` est une commande qui affiche un texte (lignes 
 | `/ps <joueur> <son ou catégorie> [volume] [pitch]` | — | Joue un son, ou le son d'une catégorie de la section `sons` de `config.yml`, pour un joueur | `shcommands.use` |
 | `/giveall <commande>` | — | Lance la commande pour chaque joueur connecté | `shcommands.giveall.command` |
 | `/hide` | — | Masque les autres joueurs à celui qui la tape, ou les lui montre de nouveau (section `visibilite`, éteinte par défaut) | `shcommands.hide` |
-| `/ccmd <joueur> if\|unless <condition> do <commande>` | `/cc` | Lance la commande seulement si la condition est vraie | `shcommands.conditions` |
+| `/ccmd <joueur> if\|unless <condition> do <commande>` | `/cc` (si `/clearchat` ne l'a pas pris) | Lance la commande seulement si la condition est vraie | `shcommands.conditions` |
 | `/ccmd cooldown <clé>` | `/cc` | Fait repartir de zéro le temps de `-cooldown:<clé>-` | `shcommands.conditions` |
 | `/shtoast <item> <TASK\|GOAL\|CHALLENGE> <joueur\|global> <message>` | — | Envoie une notification de type progrès | `shcommands.toast` |
 | `/shmessageannouncer start\|stop\|list\|announce\|send` | `/msa` | Annonces automatiques : démarrer, arrêter, lister, envoyer à tous ou à un joueur | `shcommands.admin.annonces.<sous-commande>` |
@@ -101,7 +101,12 @@ Chaque entrée de `commands-list` est une commande qui affiche un texte (lignes 
 | `shcommands.admin` | Toutes les sous-commandes d'administration | `op` |
 | `shcommands.admin.reload` | `/shcommands reload` et le `reload` de chaque module | `op` |
 | `shcommands.admin.list` | `/shcommands list` et `/shcustomscommands list` | `op` |
-| `shcommands.admin.annonces` | Toutes les sous-commandes de `/shmessageannouncer` ; une permission par sous-commande : `.start`, `.stop`, `.list`, `.announce`, `.send` | `op` |
+| `shcommands.admin.annonces` | Toutes les sous-commandes de `/shmessageannouncer` | `op` |
+| `shcommands.admin.annonces.start` | `/shmessageannouncer start` | `op` |
+| `shcommands.admin.annonces.stop` | `/shmessageannouncer stop` | `op` |
+| `shcommands.admin.annonces.list` | `/shmessageannouncer list` | `op` |
+| `shcommands.admin.annonces.announce` | `/shmessageannouncer announce` | `op` |
+| `shcommands.admin.annonces.send` | `/shmessageannouncer send` | `op` |
 | `shcommands.giveall` | `/giveall` | `op` |
 | `shcommands.giveall.command` | `/giveall <commande>` : lance la commande pour chaque joueur connecté | `op` |
 
