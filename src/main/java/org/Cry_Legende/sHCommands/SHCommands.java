@@ -2,6 +2,11 @@ package org.Cry_Legende.sHCommands;
 
 import me.clip.placeholderapi.PlaceholderAPI;
 import org.Cry_Legende.sHCommands.ArgsTitre.Durees;
+import org.Cry_Legende.sHCommands.annonces.Annonces;
+import org.Cry_Legende.sHCommands.annonces.AnnoncesCommande;
+import org.Cry_Legende.sHCommands.commandes.Commandes;
+import org.Cry_Legende.sHCommands.conditions.Conditions;
+import org.Cry_Legende.sHCommands.toasts.Toasts;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -19,6 +24,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -37,6 +43,17 @@ public class SHCommands extends JavaPlugin {
     private Accueil accueil;
     private Rappels rappels;
     private Visibilite visibilite;
+    private Conditions conditions;
+    private Toasts toasts;
+    private Annonces annonces;
+    private Commandes commandes;
+
+    /** Fichiers des modules, un par module : nom du module et fichier du dossier du plugin. */
+    private static final List<String[]> MODULES = List.of(
+        new String[] {"conditions", "conditions.yml"},
+        new String[] {"toasts", "toasts.yml"},
+        new String[] {"annonces", "annonces.yml"},
+        new String[] {"commandes", "commandes.yml"});
 
     @Override
     public void onEnable() {
@@ -55,6 +72,17 @@ public class SHCommands extends JavaPlugin {
         getServer().getPluginManager().registerEvents(visibilite, this);
         getCommand("hide").setExecutor(visibilite);
         reloadAffichages();
+        conditions = new Conditions(this);
+        toasts = new Toasts(this);
+        annonces = new Annonces(this);
+        commandes = new Commandes(this);
+        conditions.enregistrer();
+        toasts.enregistrer();
+        new AnnoncesCommande(this, annonces).enregistrer();
+        commandes.enregistrer();
+        for (String[] module : MODULES) {
+            appliquerModule(module[0], lireModule(module[1]));
+        }
         new CommandesTitres(this, messages).register();
         EasyGive easyGive = new EasyGive(this, messages);
         easyGive.register();
@@ -204,6 +232,115 @@ public class SHCommands extends JavaPlugin {
         if (rappels != null) {
             rappels.arreter();
         }
+        if (conditions != null) {
+            conditions.arreter();
+        }
+        if (annonces != null) {
+            annonces.arreterTout();
+        }
+        if (commandes != null) {
+            commandes.arreter();
+        }
+    }
+
+    /** Textes de messages.yml. */
+    public Messages messages() {
+        return messages;
+    }
+
+    /** Un fichier de module, complété par les options nouvelles du jar ; illisible : les valeurs du jar. */
+    private YamlConfiguration lireModule(String fichier) {
+        try {
+            return FichierConfig.charger(this, fichier, contenus(fichier));
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().log(Level.SEVERE, fichier + " illisible, valeurs du jar utilisées : " + e.getMessage());
+            return jarDefaults(fichier);
+        }
+    }
+
+    /** Sections de contenu d'un fichier de module : les exemples du jar n'y sont jamais recopiés. */
+    private static String[] contenus(String fichier) {
+        return switch (fichier) {
+            case "annonces.yml" -> new String[] {"interval_announcement_list", "announcements"};
+            case "commandes.yml" -> new String[] {"commands-list"};
+            default -> new String[0];
+        };
+    }
+
+    private void appliquerModule(String module, YamlConfiguration config) {
+        switch (module) {
+            case "conditions" -> conditions.recharger(config);
+            case "toasts" -> toasts.recharger(config);
+            case "annonces" -> annonces.recharger(config);
+            case "commandes" -> commandes.recharger(config);
+            default -> { }
+        }
+    }
+
+    /**
+     * Valide tous les fichiers {@code noms} (config.yml et messages.yml compris quand {@code tout}), puis les applique.
+     * Un fichier invalide ne change rien et la réponse donne le fichier et l'erreur.
+     *
+     * @param modules noms des modules à relire ; vide pour tous, avec config.yml et messages.yml
+     */
+    boolean rechargerFichiers(CommandSender sender, List<String> modules) {
+        boolean tout = modules.isEmpty();
+        List<String> fichiers = new ArrayList<>(List.of("messages.yml"));
+        if (tout) {
+            fichiers.add("config.yml");
+        }
+        for (String[] module : MODULES) {
+            if (tout || modules.contains(module[0])) {
+                fichiers.add(module[1]);
+            }
+        }
+        for (String nom : fichiers) {
+            File fichier = new File(getDataFolder(), nom);
+            if (!fichier.exists()) {
+                continue;
+            }
+            try {
+                new YamlConfiguration().load(fichier);
+            } catch (IOException | InvalidConfigurationException e) {
+                Throwable cause = e.getCause() != null ? e.getCause() : e;
+                String texte = String.valueOf(cause.getMessage()).replaceAll("\\s+", " ").trim();
+                if (texte.length() > 200) {
+                    texte = texte.substring(0, 200) + "...";
+                }
+                getLogger().warning("Rechargement refusé, configuration précédente gardée (" + nom + " : " + texte + ").");
+                sender.sendMessage(messages.get("admin-reload-error", "%file%", nom, "%error%", texte));
+                return false;
+            }
+        }
+        if (tout) {
+            try {
+                reloadConfigFile();
+            } catch (IOException | InvalidConfigurationException e) {
+                getLogger().warning("Rechargement refusé, configuration précédente gardée (config.yml : " + e.getMessage() + ").");
+                sender.sendMessage(messages.get("admin-reload-error", "%file%", "config.yml", "%error%", String.valueOf(e.getMessage())));
+                return false;
+            }
+            reloadSons();
+            reloadAffichages();
+        }
+        messages.reload();
+        for (String[] module : MODULES) {
+            if (tout || modules.contains(module[0])) {
+                appliquerModule(module[0], lireModule(module[1]));
+            }
+        }
+        sender.sendMessage(messages.get("admin-reloaded"));
+        return true;
+    }
+
+    /** Relit un seul module ({@code /ccmd reload}, {@code /shtoast reload}, {@code /msa reload}, {@code /shcustomscommands reload}). */
+    public void rechargerModule(CommandSender sender, String module) {
+        rechargerFichiers(sender, List.of(module));
+    }
+
+    /** Commandes personnalisées chargées, pour /shcommands list. */
+    Commandes commandes() {
+        return commandes;
     }
 
     @Override
@@ -250,7 +387,7 @@ public class SHCommands extends JavaPlugin {
     }
 
     /** Placeholders PlaceholderAPI du joueur, si le plugin est là. À appeler sur le fil du joueur. */
-    static String placeholders(Player player, String text) {
+    public static String placeholders(Player player, String text) {
         if (text.indexOf('%') < 0 || Bukkit.getPluginManager().getPlugin("PlaceholderAPI") == null) {
             return text;
         }

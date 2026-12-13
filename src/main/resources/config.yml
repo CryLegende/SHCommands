@@ -19,22 +19,38 @@
 #   /giveall <commande avec %player%>        Lance la commande depuis la console pour chaque joueur connecté :
 #                                            %player% devient son pseudo, %me% celui du staff. Réservé aux joueurs.
 #   /hide                                    Masque les autres joueurs, ou les montre de nouveau (section visibilite).
-#   /shcommands reload                       Relit config.yml et messages.yml, et relance le cycle des rappels. Si
-#                                            l'un des deux est invalide, rien n'est remplacé et le message donne le
-#                                            fichier et l'erreur. Marche depuis
+#   /ccmd <joueur> if|unless <condition> do <commande>
+#                                            Lance la commande seulement si la condition est vraie (alias /cc).
+#                                            Voir conditions.yml.
+#   /shtoast <item> <type> <joueur|global> <message>
+#                                            Envoie une notification de type progrès. Voir toasts.yml.
+#   /shmessageannouncer <start|stop|reload|list|announce|send>
+#                                            Annonces automatiques (alias /msa). Voir annonces.yml.
+#   /shcustomscommands <reload|list>         Commandes personnalisées. Voir commandes.yml.
+#   /shcommands reload                       Relit config.yml, messages.yml et les fichiers des modules, et relance le
+#                                            cycle des rappels et des annonces. Si l'un des fichiers est invalide, rien
+#                                            n'est remplacé et le message donne le fichier et l'erreur. Marche depuis
 #                                            la console.
+#   /shcommands list                         Liste les commandes personnalisées chargées.
 #   Sans argument, /shcommands affiche les sous-commandes permises.
 #
 # Permissions :
 #   shcommands.use                           /sm, /st, /sa et /ps (op par défaut ; la console les utilise toujours).
 #   shcommands.broadcast                     /sbc, /sbt et /sba (op par défaut).
 #   shcommands.hide                          /hide (tout le monde par défaut).
-#   shcommands.admin                         Toutes les sous-commandes de /shcommands (op par défaut).
-#   shcommands.admin.reload                  /shcommands reload (op par défaut).
+#   shcommands.conditions                    /ccmd (op par défaut ; la console l'utilise toujours).
+#   shcommands.toast                         /shtoast (op par défaut ; la console l'utilise toujours).
+#   shcommands.admin                         Toutes les sous-commandes d'administration (op par défaut).
+#   shcommands.admin.reload                  /shcommands reload, et reload de /ccmd, /shtoast, /shmessageannouncer
+#                                            et /shcustomscommands (op par défaut).
+#   shcommands.admin.list                    /shcommands list et /shcustomscommands list (op par défaut).
+#   shcommands.admin.annonces                Toutes les sous-commandes de /shmessageannouncer ; une par sous-commande :
+#                                            shcommands.admin.annonces.start, .stop, .list, .announce, .send.
 #   shcommands.giveall                       /giveall (op par défaut).
 #   shcommands.giveall.command               /giveall <commande> (op par défaut).
 #
-# Les messages sont dans messages.yml.
+# Chaque module a son fichier : conditions.yml (/ccmd), toasts.yml (/shtoast), annonces.yml (/shmessageannouncer) et
+# commandes.yml (/shcustomscommands et ses commandes). Les messages sont dans messages.yml.
 
 # Titres de /st et /sbt. Le texte se tape après les options et le joueur : codes & et &#rrggbb, placeholders
 # PlaceholderAPI résolus pour chaque joueur qui le reçoit. \n, un vrai retour à la ligne ou %nl% sépare le titre du

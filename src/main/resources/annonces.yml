@@ -1,0 +1,68 @@
+# Annonces automatiques : du texte MiniMessage (les codes & sont admis) envoyé à tous les joueurs de ce serveur à
+# intervalle régulier, avec un son et les placeholders de PlaceholderAPI évalués pour chaque joueur.
+#
+#   /shmessageannouncer start                  démarre les annonces automatiques
+#   /shmessageannouncer stop                   les arrête
+#   /shmessageannouncer reload                 relit ce fichier ; la rotation repart du début et les annonces
+#                                              redémarrent si announcer_enabled est vrai
+#   /shmessageannouncer list <active|all>      liste la rotation, ou toutes les annonces
+#   /shmessageannouncer announce <id> [joueur] envoie une annonce à tous maintenant, avec les placeholders du joueur
+#                                              donné s'il y en a un ; l'ordre de la rotation n'est pas touché
+#   /shmessageannouncer send <joueur> <id>     envoie une annonce à un joueur
+# Alias : /msa. Toutes marchent depuis la console. Sans sous-commande, une ligne d'usage donne celles que vous
+# pouvez utiliser.
+#
+# Permissions (op par défaut) : shcommands.admin.annonces.start, .stop, .list, .announce et .send (toutes
+# ensemble : shcommands.admin.annonces), shcommands.admin.reload pour reload. Se relit avec /shcommands reload.
+#
+# Les clés de ce fichier gardent leur nom : les fiches d'évènement posent et retirent des annonces par leur chemin
+# (interval_announcement_list, announcements.<id>).
+
+# true pour que les annonces fonctionnent sur ce serveur.
+actif: true
+
+# announcer_enabled : les annonces démarrent-elles au lancement du serveur ?
+# announcer_random : choisies au hasard dans la rotation ? (false = dans l'ordre)
+# announce_interval : secondes entre deux annonces. Aucune n'est envoyée à un serveur vide.
+announcer_enabled: true
+announcer_random: false
+announce_interval: 300
+
+# Son joué à chaque joueur avec chaque annonce : nom du son, volume et hauteur (sound_name vide ou none : aucun son).
+sound:
+  enabled: true
+  sound_name: BLOCK_NOTE_BLOCK_HARP
+  volume: 0.5
+  pitch: 1.2
+
+# Annonces de la rotation, dans l'ordre. Un nom sans annonce est ignoré (la console le signale au chargement).
+interval_announcement_list:
+- vote
+- trade
+- regles
+
+# Définition des annonces. Chaque ligne est du MiniMessage (couleurs, clics, info-bulles) ; <br> saute une ligne à
+# l'intérieur d'une même annonce.
+announcements:
+  vote:
+  - '<hover:show_text:"<#40E0D0>Cliquez pour voter ! <gray>(Merci ❤)"><click:open_url:''https://example.com/vote''>
+    <br> <#40E0D0><b>Votez pour le serveur !</b> <#40E0D0>✨
+    <br> 
+    <br> <white>Voter permet de gagner des récompenses
+    <br> <white>tout en soutenant le serveur.
+    <br> '
+
+  trade:
+  - '<hover:show_text:"<#5DADE2>Utilisez /echange <joueur> pour échanger !"><click:suggest_command:''/echange ''>
+    <br> <#5DADE2><b>Échanges sécurisés !</b> <#5DADE2>🤝
+    <br> 
+    <br> <white>Faites des <#58D68D>échanges <white>en toute <#58D68D>sécurité
+    <br> <white>avec d''autres joueurs. &8(&7/echange <joueur>&8)
+    <br> '
+
+  regles:
+  - '<hover:show_text:"<#27AE60>Lisez les règles avec /regles !"><click:run_command:''/regles''>
+    <br> <#27AE60><b>Lisez les règles !</b> <#27AE60>📜
+    <br> 
+    <br> <white>%player_name%, n''oubliez pas de lire les <#27AE60>règles<white>.
+    <br> '

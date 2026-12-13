@@ -4,7 +4,7 @@
 
 # SHCommands
 
-*Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons et palette de sons (/ps), commande lancée pour tous les joueurs (/giveall), masquer les autres joueurs (/hide).*
+*Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons (/ps), commande lancée pour tous (/giveall), masquer les joueurs (/hide), commandes à condition (/ccmd), toasts (/shtoast), annonces automatiques (/msa) et commandes personnalisées.*
 
 <img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale%20%C2%B7%20Lobby-3aa655?style=for-the-badge" alt="SkyHand Opale · Lobby">
 
@@ -14,9 +14,9 @@
 
 ## Présentation
 
-Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons et palette de sons (/ps), commande lancée pour tous les joueurs (/giveall), masquer les autres joueurs (/hide).
+Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons (/ps), commande lancée pour tous (/giveall), masquer les joueurs (/hide), commandes à condition (/ccmd), toasts (/shtoast), annonces automatiques (/msa) et commandes personnalisées.
 
-`/sm` envoie un message coloré à un joueur, `/sbc` le même à tout le serveur, `/st` et `/sbt` un titre avec son sous-titre, `/sa` et `/sba` un texte en barre d'action, `/ps` lui joue un son ou une catégorie de la palette de sons, `/giveall` lance une commande pour tous les joueurs connectés, `/hide` masque les autres joueurs à celui qui le tape (et les lui montre de nouveau quand il le retape ; son choix suit le joueur d'une connexion à l'autre). Le plugin peut aussi montrer un titre et une barre d'action à chaque joueur qui se connecte, et faire défiler des lignes en barre d'action à intervalle régulier.
+`/sm` envoie un message coloré à un joueur, `/sbc` le même à tout le serveur, `/st` et `/sbt` un titre avec son sous-titre, `/sa` et `/sba` un texte en barre d'action, `/ps` lui joue un son ou une catégorie de la palette de sons, `/giveall` lance une commande pour tous les joueurs connectés, `/hide` masque les autres joueurs à celui qui le tape (et les lui montre de nouveau quand il le retape ; son choix suit le joueur d'une connexion à l'autre). Le plugin peut aussi montrer un titre et une barre d'action à chaque joueur qui se connecte, et faire défiler des lignes en barre d'action à intervalle régulier. Quatre modules ont chacun leur fichier : `/ccmd` lance une commande seulement si une condition est vraie, `/shtoast` envoie une notification de type progrès, `/shmessageannouncer` (alias `/msa`) diffuse des annonces automatiques, `/shcustomscommands` gère des commandes qui affichent un texte.
 
 Utilisé sur : **Opale · Lobby**.
 
@@ -42,9 +42,30 @@ La section `rappels` envoie, toutes les `intervalle` secondes, la ligne suivante
 
 `/giveall give %player% diamond 1` lance `give <pseudo> diamond 1` depuis la console pour chaque joueur connecté. `%player%` devient son pseudo et `%me%` celui du staff. Réservé aux joueurs : la console est refusée. Sans commande, une ligne d'usage s'affiche.
 
+### Commandes à condition (`conditions.yml`)
+
+`/ccmd <joueur> if|unless <condition> do <commande>` lance la commande seulement si la condition est vraie (`unless` : si elle est fausse). Une condition ne contient pas d'espace : elle compare des nombres avec `>`, `=` et `<`, les relie avec `&`, `|` et `!`, et se groupe avec des parenthèses. Les valeurs écrites entre tirets sont remplacées par un nombre : `-ping-`, `-tps-`, `-time_online-`, `-uptime-`, `-player_count-`, `-perm:<permission>-`, `-perm_count:<permission>-`, `-chance:<pourcentage>%-` et `-cooldown:<clé>-` (le temps écoulé depuis `/ccmd cooldown <clé>`). Plusieurs commandes se suivent avec `/<ticks>/` devant chacune pour les décaler. La commande est lancée par celui qui tape `/ccmd` (la console, depuis une récompense).
+
+```
+/ccmd Cry if -perm:vip-=0 do give Cry diamond 1
+/ccmd Cry unless -ping->200 do /0/ msg Cry Bonjour /40/ msg Cry Deux secondes plus tard
+```
+
+### Toasts (`toasts.yml`)
+
+`/shtoast <item> <TASK|GOAL|CHALLENGE> <joueur|global> <message>` envoie la notification de type progrès qui s'affiche en haut à droite de l'écran, avec l'icône de l'item, à un joueur ou à tous les joueurs du serveur. Il passe par PacketEvents ; sans lui, le module reste éteint.
+
+### Annonces automatiques (`annonces.yml`)
+
+Du texte MiniMessage (les codes `&` sont admis) envoyé à tous les joueurs à intervalle régulier, avec un son et les placeholders de PlaceholderAPI évalués pour chaque joueur. La rotation est la liste `interval_announcement_list` ; aucune annonce n'est envoyée à un serveur vide. `/shmessageannouncer start|stop|reload|list|announce|send` pilote le tout, depuis le jeu comme depuis la console. Les clés du fichier gardent leur nom : les fiches d'évènement posent et retirent des annonces par leur chemin.
+
+### Commandes personnalisées (`commandes.yml`)
+
+Chaque entrée de `commands-list` est une commande qui affiche un texte (lignes colorées, placeholders, liens cliquables, info-bulles) et prend la place d'une commande du serveur qui porterait le même nom. `/shcustomscommands list` (ou `/shcommands list`) montre les commandes chargées et celles qu'un autre plugin a reprises.
+
 ## Dépendances
 
-- Optionnelles : `PlaceholderAPI` (placeholders dans les textes)
+- Optionnelles : `PlaceholderAPI` (placeholders dans les textes), `packetevents` (toasts)
 
 ## Commandes
 
@@ -59,7 +80,14 @@ La section `rappels` envoie, toutes les `intervalle` secondes, la ligne suivante
 | `/ps <joueur> <son ou catégorie> [volume] [pitch]` | — | Joue un son, ou le son d'une catégorie de la section `sons` de `config.yml`, pour un joueur | `shcommands.use` |
 | `/giveall <commande>` | — | Lance la commande pour chaque joueur connecté | `shcommands.giveall.command` |
 | `/hide` | — | Masque les autres joueurs à celui qui la tape, ou les lui montre de nouveau (section `visibilite`, éteinte par défaut) | `shcommands.hide` |
-| `/shcommands reload` | — | Relit `config.yml` et `messages.yml`. Si l'un des deux est invalide, rien n'est remplacé. | `shcommands.admin.reload` |
+| `/ccmd <joueur> if\|unless <condition> do <commande>` | `/cc` | Lance la commande seulement si la condition est vraie | `shcommands.conditions` |
+| `/ccmd cooldown <clé>` | `/cc` | Fait repartir de zéro le temps de `-cooldown:<clé>-` | `shcommands.conditions` |
+| `/shtoast <item> <TASK\|GOAL\|CHALLENGE> <joueur\|global> <message>` | — | Envoie une notification de type progrès | `shcommands.toast` |
+| `/shmessageannouncer start\|stop\|list\|announce\|send` | `/msa` | Annonces automatiques : démarrer, arrêter, lister, envoyer à tous ou à un joueur | `shcommands.admin.annonces.<sous-commande>` |
+| `/shmessageannouncer reload`, `/ccmd reload`, `/shtoast reload`, `/shcustomscommands reload` | — | Relit le fichier du module | `shcommands.admin.reload` |
+| `/shcustomscommands list` | — | Liste les commandes personnalisées chargées | `shcommands.admin.list` |
+| `/shcommands reload` | — | Relit `config.yml`, `messages.yml` et les fichiers des modules. Si l'un d'eux est invalide, rien n'est remplacé. | `shcommands.admin.reload` |
+| `/shcommands list` | — | Liste les commandes personnalisées chargées | `shcommands.admin.list` |
 
 ## Permissions
 
@@ -68,8 +96,12 @@ La section `rappels` envoie, toutes les `intervalle` secondes, la ligne suivante
 | `shcommands.use` | Permet d'utiliser /sm, /st, /sa et /ps | `op` |
 | `shcommands.broadcast` | Permet d'utiliser /sbc, /sbt et /sba | `op` |
 | `shcommands.hide` | `/hide` | tous |
-| `shcommands.admin` | Toutes les sous-commandes de /shcommands | `op` |
-| `shcommands.admin.reload` | `/shcommands reload` | `op` |
+| `shcommands.conditions` | `/ccmd` (la console l'utilise toujours) | `op` |
+| `shcommands.toast` | `/shtoast` (la console l'utilise toujours) | `op` |
+| `shcommands.admin` | Toutes les sous-commandes d'administration | `op` |
+| `shcommands.admin.reload` | `/shcommands reload` et le `reload` de chaque module | `op` |
+| `shcommands.admin.list` | `/shcommands list` et `/shcustomscommands list` | `op` |
+| `shcommands.admin.annonces` | Toutes les sous-commandes de `/shmessageannouncer` ; une permission par sous-commande : `.start`, `.stop`, `.list`, `.announce`, `.send` | `op` |
 | `shcommands.giveall` | `/giveall` | `op` |
 | `shcommands.giveall.command` | `/giveall <commande>` : lance la commande pour chaque joueur connecté | `op` |
 
@@ -80,7 +112,11 @@ Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'
 <pre>
 plugins/SHCommands/
 ├── <a href="src/main/resources/config.yml">config.yml</a>
-└── <a href="src/main/resources/messages.yml">messages.yml</a>
+├── <a href="src/main/resources/messages.yml">messages.yml</a>
+├── <a href="src/main/resources/conditions.yml">conditions.yml</a>
+├── <a href="src/main/resources/toasts.yml">toasts.yml</a>
+├── <a href="src/main/resources/annonces.yml">annonces.yml</a>
+└── <a href="src/main/resources/commandes.yml">commandes.yml</a>
 </pre>
 
 | Section de `config.yml` | Rôle |
@@ -92,7 +128,14 @@ plugins/SHCommands/
 | `visibilite` | `/hide` : `actif` (éteint par défaut), `cecite` (ticks), `son-masque`, `son-affiche` |
 | `sons` | Palette de sons jouée par `/ps <joueur> <catégorie>` |
 
-`titres`, `accueil`, `rappels`, `visibilite` et `sons` se relisent avec `/shcommands reload`.
+`titres`, `accueil`, `rappels`, `visibilite` et `sons` se relisent avec `/shcommands reload`, comme les quatre fichiers de module : chacun a `actif` pour allumer ou éteindre son module sur un serveur.
+
+| Fichier | Contenu |
+|---|---|
+| `conditions.yml` | `actif`, `dev` (détail de ce que lit et décide `/ccmd`), `anciennes-formes` |
+| `toasts.yml` | `actif` |
+| `annonces.yml` | `actif`, `announcer_enabled`, `announcer_random`, `announce_interval`, `sound`, `interval_announcement_list`, `announcements` |
+| `commandes.yml` | `actif`, `commands-list` (par commande : `settings` et `message`) |
 
 ## Compilation
 

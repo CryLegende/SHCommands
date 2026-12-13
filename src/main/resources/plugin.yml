@@ -3,16 +3,17 @@ version: '${project.version}'
 main: org.Cry_Legende.sHCommands.SHCommands
 api-version: '1.21'
 author: Cry_Legende
-description: "Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons et palette de sons (/ps), commande lancée pour tous les joueurs (/giveall), masquer les autres joueurs (/hide)."
-# PlaceholderAPI est facultatif : sans lui, les textes sont envoyés tels quels.
+description: "Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons (/ps), commande lancée pour tous (/giveall), masquer les joueurs (/hide), commandes à condition (/ccmd), toasts (/shtoast), annonces automatiques (/msa) et commandes personnalisées."
+# PlaceholderAPI est facultatif : sans lui, les textes sont envoyés tels quels. PacketEvents l'est aussi : sans lui,
+# /shtoast reste éteint.
 softdepend:
   - PlaceholderAPI
+  - packetevents
 
 commands:
   shcommands:
     description: Administration de SHCommands
-    usage: /shcommands reload
-    permission: shcommands.admin.reload
+    usage: /shcommands <reload|list>
   sm:
     description: Envoie un message coloré à un joueur
     usage: /<command> <player> <message>
@@ -41,6 +42,20 @@ commands:
     description: Lance une commande pour chaque joueur connecté
     usage: /<command> <commande avec %player%>
     permission: shcommands.giveall.command
+  ccmd:
+    description: Lance une commande seulement si une condition est vraie
+    usage: /<command> <joueur> if|unless <condition> do <commande>
+    aliases: [cc]
+  shtoast:
+    description: Envoie une notification de type progrès (toast) à un joueur ou à tout le serveur
+    usage: /<command> <item> <TASK|GOAL|CHALLENGE> <joueur|global> <message>
+  shmessageannouncer:
+    description: Administration des annonces automatiques (démarrer, arrêter, recharger, lister, envoyer)
+    usage: /<command> <start|stop|reload|list|announce|send>
+    aliases: [msa]
+  shcustomscommands:
+    description: Recharge ou liste les commandes personnalisées
+    usage: /<command> <reload|list>
 
 permissions:
   shcommands.use:
@@ -52,13 +67,48 @@ permissions:
   shcommands.hide:
     description: Permet d'utiliser /hide (masquer les autres joueurs)
     default: true
+  shcommands.conditions:
+    description: Permet d'utiliser /ccmd (la console l'utilise toujours)
+    default: op
+  shcommands.toast:
+    description: Permet d'envoyer un toast avec /shtoast (la console l'utilise toujours)
+    default: op
   shcommands.admin:
-    description: Toutes les sous-commandes de /shcommands
+    description: Toutes les sous-commandes d'administration
     default: op
     children:
       shcommands.admin.reload: true
+      shcommands.admin.list: true
+      shcommands.admin.annonces: true
   shcommands.admin.reload:
-    description: Recharger la configuration avec /shcommands reload
+    description: Recharger les fichiers avec /shcommands reload (et /ccmd, /shtoast, /msa, /shcustomscommands reload)
+    default: op
+  shcommands.admin.list:
+    description: Lister les commandes personnalisées avec /shcommands list
+    default: op
+  shcommands.admin.annonces:
+    description: Toutes les sous-commandes de /msa
+    default: op
+    children:
+      shcommands.admin.annonces.start: true
+      shcommands.admin.annonces.stop: true
+      shcommands.admin.annonces.list: true
+      shcommands.admin.annonces.announce: true
+      shcommands.admin.annonces.send: true
+  shcommands.admin.annonces.start:
+    description: Démarrer les annonces automatiques (/msa start)
+    default: op
+  shcommands.admin.annonces.stop:
+    description: Arrêter les annonces automatiques (/msa stop)
+    default: op
+  shcommands.admin.annonces.list:
+    description: Lister les annonces (/msa list)
+    default: op
+  shcommands.admin.annonces.announce:
+    description: Envoyer une annonce à tous les joueurs (/msa announce)
+    default: op
+  shcommands.admin.annonces.send:
+    description: Envoyer une annonce à un joueur (/msa send)
     default: op
   shcommands.giveall:
     description: Utiliser /giveall

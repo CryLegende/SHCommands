@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHCommands;
 
 import org.bukkit.ChatColor;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -11,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.logging.Level;
 
 /** Textes de messages.yml, codes couleur en &. Une clé absente du fichier retombe sur celui du jar. */
-final class Messages {
+public final class Messages {
 
     private final SHCommands plugin;
     private FileConfiguration file;
@@ -34,12 +35,12 @@ final class Messages {
             new InputStreamReader(plugin.getResource("messages.yml"), StandardCharsets.UTF_8));
     }
 
-    String get(String key) {
+    public String get(String key) {
         return ChatColor.translateAlternateColorCodes('&', raw(key));
     }
 
     /** Texte tel qu'écrit dans le fichier, codes & non convertis. */
-    String raw(String key) {
+    public String raw(String key) {
         String raw = file.getString(key);
         if (raw == null) {
             raw = defaults.getString(key, key);
@@ -51,11 +52,19 @@ final class Messages {
      * Texte dont les %marqueurs% sont remplacés, par paires (marqueur, valeur). Les codes couleur du message sont
      * convertis avant : une valeur saisie par le staff reste affichée telle quelle.
      */
-    String get(String key, String... replacements) {
+    public String get(String key, String... replacements) {
         String text = get(key);
         for (int i = 0; i + 1 < replacements.length; i += 2) {
             text = text.replace(replacements[i], replacements[i + 1]);
         }
         return text;
+    }
+
+    /** Envoie le message à l'expéditeur ; un message laissé vide dans messages.yml n'est pas envoyé. */
+    public void send(CommandSender target, String key, String... replacements) {
+        String text = get(key, replacements);
+        if (!text.isEmpty()) {
+            target.sendMessage(text);
+        }
     }
 }

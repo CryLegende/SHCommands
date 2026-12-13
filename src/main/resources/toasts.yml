@@ -1,0 +1,17 @@
+# Toasts : /shtoast envoie une notification de type progrès (le cadre qui s'affiche en haut à droite de l'écran) à un
+# joueur ou à tous les joueurs de ce serveur. Le dessin passe par PacketEvents, qui doit être installé.
+#
+#   /shtoast <item> <type> <joueur|global> <message>
+#       item     matériau de l'icône (diamond)
+#       type     TASK, GOAL ou CHALLENGE
+#       joueur   pseudo du joueur, ou global pour tous les joueurs en ligne
+#       message  texte du toast, tel quel (sans code couleur)
+#   Depuis la console, seules les erreurs sont affichées.
+#   /shtoast reload     relit ce fichier (comme /shcommands reload)
+#
+# Permissions : shcommands.toast pour envoyer un toast (op par défaut, la console l'utilise toujours),
+# shcommands.admin.reload pour /shtoast reload. Se relit avec /shcommands reload.
+
+# true pour que /shtoast fonctionne sur ce serveur. Éteint de lui-même (avec une ligne dans la console) si PacketEvents
+# n'est pas installé.
+actif: true

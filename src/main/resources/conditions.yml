@@ -1,0 +1,41 @@
+# Commandes à condition : /ccmd (alias /cc) lance une commande seulement si une condition est vraie. Pensé pour les
+# récompenses, les menus et les files de commandes dont une ligne ne doit partir que dans certains cas.
+#
+#   /ccmd <joueur> if <condition> do <commande>       lance la commande si la condition est vraie
+#   /ccmd <joueur> unless <condition> do <commande>   la lance si elle est fausse
+#   /ccmd cooldown <clé>                              fait repartir de zéro le temps de -cooldown:<clé>-
+#   /ccmd reload                                      relit ce fichier (comme /shcommands reload)
+#
+# La commande est lancée par celui qui tape /ccmd (la console, depuis une récompense). Le joueur donné doit être
+# connecté : sinon rien n'est lancé. Plusieurs commandes se suivent avec /<ticks>/ devant chacune, qui la décale de ce
+# nombre de ticks :
+#   /ccmd Cry if -perm:vip-=1 do /0/ msg Cry Bonjour /40/ msg Cry Deux secondes plus tard
+#
+# Une condition ne contient pas d'espace. Elle compare des nombres avec >, = et <, les relie avec & (et), | (ou) et ! (non),
+# et se groupe avec des parenthèses : -ping->200 ; (-ping-<300&-ping->100)&-tps->15 ; !(-perm:vip-=1).
+# Les valeurs, écrites entre tirets, sont remplacées par un nombre avant la lecture :
+#   -ping-                    latence du joueur, en ms
+#   -tps-                     TPS du serveur sur la dernière minute, 20 au plus
+#   -time_online-             temps de connexion du joueur, en ms
+#   -uptime-                  ticks depuis le démarrage du plugin
+#   -player_count-            joueurs connectés
+#   -perm:<permission>-       1 si le joueur a la permission, 0 sinon
+#   -perm_count:<permission>- joueurs connectés qui ont la permission
+#   -chance:<pourcentage>%-   1 dans ce pourcentage des cas, 0 sinon (-chance:34.5%-)
+#   -cooldown:<clé>-          secondes depuis le dernier /ccmd cooldown <clé> (43200 si jamais lancé, au plus). Perdu
+#                             au redémarrage.
+#
+# Permissions : shcommands.conditions pour /ccmd (op par défaut, la console l'utilise toujours),
+# shcommands.admin.reload pour /ccmd reload. Se relit avec /shcommands reload.
+
+# true pour que /ccmd fonctionne sur ce serveur.
+actif: true
+
+# true pour que /ccmd décrive dans la console et à celui qui la tape ce qu'il lit et pourquoi il lance ou non la
+# commande (joueur absent, condition lue, valeur fausse).
+dev: false
+
+# Anciennes formes préfixées de la commande, conditionalcommands:ccmd et conditionalcommands:cc, encore écrites dans
+# des récompenses et des files de commandes. true pour qu'elles restent acceptées (la console note la première utilisation
+# de chaque démarrage) ; false une fois que plus aucune ligne ne les emploie.
+anciennes-formes: true

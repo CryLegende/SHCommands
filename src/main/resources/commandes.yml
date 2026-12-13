@@ -1,0 +1,51 @@
+# Commandes personnalisées : chacune affiche un texte (lignes colorées avec les placeholders de PlaceholderAPI, liens
+# cliquables, info-bulles). Chaque commande de commands-list prend la place d'une commande du serveur qui porterait le
+# même nom (/ping d'Essentials, /tps de Paper...) ; la commande remplacée revient si on la retire ou si le plugin
+# s'arrête.
+#
+#   /shcustomscommands reload   relit ce fichier (comme /shcommands reload). S'il est illisible, rien ne change et la
+#                               réponse donne le fichier et l'erreur.
+#   /shcustomscommands list     liste les commandes chargées et celles qu'un autre plugin a reprises (/shcommands list
+#                               fait de même)
+#
+# Permissions (op par défaut) : shcommands.admin.reload et shcommands.admin.list. Chaque commande de commands-list peut
+# exiger sa propre permission (settings.permission), par exemple celle d'un autre système. Se relit avec
+# /shcommands reload.
+#
+# Une ligne de message est soit un texte avec des codes & (&a, &l...) et &#RRGGBB, soit un composant JSON entre
+# guillemets simples quand elle doit être cliquable. Dans le JSON, les codes & et les placeholders sont acceptés dans
+# "text", dans la valeur du clic et dans le texte de l'info-bulle. Exemple :
+#   - '[{"text":"&7Clique ici","click_event":{"action":"open_url","url":"https://example.com/"},"hover_event":{"action":"show_text","value":"&8Ouvre le site"}}]'
+# Actions de clic : open_url (clé "url"), run_command (clé "command", avec le / devant), suggest_command (clé "command"),
+# copy_to_clipboard (clé "value"). Une ligne vide ('') envoie une ligne blanche.
+
+# true pour que les commandes de commands-list existent sur ce serveur.
+actif: true
+
+commands-list:
+  ping:
+    settings:
+      # Permission nécessaire pour utiliser la commande. NONE = tout le monde.
+      permission: NONE
+      # true : /ping <joueur> affiche le texte avec les placeholders de ce joueur (sans argument : ceux de l'exécutant).
+      target: true
+      # true : la commande est proposée dans l'auto-complétion. false : elle fonctionne mais n'est pas proposée ;
+      # un clic (run_command) qui la lance demande alors une confirmation aux clients 1.21.6 et plus.
+      register: true
+      # Autres noms de la commande.
+      aliases: []
+      # true : chaque exécution est notée dans la console.
+      debug: false
+    message:
+      - "&7&l« &6&lSH &8&l» &fPong ! Votre ping est de &e%player_ping% ms&f."
+
+  site:
+    settings:
+      permission: NONE
+      target: false
+      register: true
+      aliases:
+        - web
+      debug: false
+    message:
+      - '[{"text":"&7&l» &7Lien :&b https://example.com/","click_event":{"action":"open_url","url":"https://example.com/"}}]'

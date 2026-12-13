@@ -3,18 +3,17 @@ package org.Cry_Legende.sHCommands;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.YamlConfiguration;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 
-/** /shcommands : administration du plugin. Une seule sous-commande, reload (shcommands.admin.reload). */
+/**
+ * /shcommands : administration du plugin. reload relit config.yml, messages.yml et les fichiers des modules
+ * (shcommands.admin.reload) ; list montre les commandes personnalisées chargées (shcommands.admin.list).
+ */
 final class AdminCommand implements TabExecutor {
 
-    private static final String RELOAD_PERMISSION = "shcommands.admin.reload";
+    private static final List<String> SOUS_COMMANDES = List.of("reload", "list");
 
     private final SHCommands plugin;
     private final Messages messages;
@@ -24,61 +23,35 @@ final class AdminCommand implements TabExecutor {
         this.messages = messages;
     }
 
+    private static boolean peut(CommandSender sender, String sous) {
+        return sender.hasPermission("shcommands.admin." + sous);
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!sender.hasPermission(RELOAD_PERMISSION)) {
+        List<String> permises = SOUS_COMMANDES.stream().filter(s -> peut(sender, s)).toList();
+        if (permises.isEmpty()) {
             sender.sendMessage(messages.get("no-permission"));
             return true;
         }
-        if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
-            reload(sender);
+        String sous = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
+        if (sous.equals("reload") && permises.contains("reload")) {
+            // Les fichiers sont lus tous d'abord : si l'un est invalide, rien n'est remplacé
+            plugin.rechargerFichiers(sender, List.of());
+        } else if (sous.equals("list") && permises.contains("list")) {
+            plugin.commandes().liste(sender);
         } else {
-            sender.sendMessage(messages.get("admin-usage", "%subcommands%", "reload"));
+            sender.sendMessage(messages.get("admin-usage", "%subcommands%", String.join("|", permises)));
         }
         return true;
     }
 
-    /**
-     * Relit config.yml et messages.yml. Les deux sont d'abord lus en mode strict : si l'un est
-     * invalide, rien n'est remplacé.
-     */
-    private void reload(CommandSender sender) {
-        for (String name : new String[] {"config.yml", "messages.yml"}) {
-            File file = new File(plugin.getDataFolder(), name);
-            if (!file.exists()) {
-                continue;
-            }
-            try {
-                new YamlConfiguration().load(file);
-            } catch (IOException | InvalidConfigurationException e) {
-                Throwable cause = e.getCause() != null ? e.getCause() : e;
-                String text = String.valueOf(cause.getMessage()).replaceAll("\\s+", " ").trim();
-                if (text.length() > 200) {
-                    text = text.substring(0, 200) + "...";
-                }
-                plugin.getLogger().warning("Rechargement refusé, configuration précédente gardée (" + name + " : " + text + ").");
-                sender.sendMessage(messages.get("admin-reload-error", "%file%", name, "%error%", text));
-                return;
-            }
-        }
-        try {
-            plugin.reloadConfigFile();
-        } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().warning("Rechargement refusé, configuration précédente gardée (config.yml : " + e.getMessage() + ").");
-            sender.sendMessage(messages.get("admin-reload-error", "%file%", "config.yml", "%error%", String.valueOf(e.getMessage())));
-            return;
-        }
-        plugin.reloadSons();
-        plugin.reloadAffichages();
-        messages.reload();
-        sender.sendMessage(messages.get("admin-reloaded"));
-    }
-
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length != 1 || !sender.hasPermission(RELOAD_PERMISSION)) {
+        if (args.length != 1) {
             return List.of();
         }
-        return "reload".startsWith(args[0].toLowerCase(Locale.ROOT)) ? List.of("reload") : List.of();
+        String saisi = args[0].toLowerCase(Locale.ROOT);
+        return SOUS_COMMANDES.stream().filter(s -> peut(sender, s) && s.startsWith(saisi)).toList();
     }
 }

@@ -66,3 +66,63 @@ ega:
   usage: "&7&l« &c&lSH &8&l» &7Usage : &c/giveall <commande avec %player%>"
   # /giveall <commande>. %command% : la commande tapée
   giveall: "&7&l« &a&lSH &8&l» &7Vous avez envoyé la commande '&a%command%&7' sur le serveur."
+
+# /ccmd (conditions.yml). %player% : joueur visé, %condition% : condition lue, %result% : sa valeur, %error% : cause
+conditions:
+  usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/ccmd <joueur> if|unless <condition> do <commande>"
+  no-do: "&7&l« &c&lSH &8&l» &7Il manque &cdo &7après la condition (une condition ne contient pas d'espace)."
+  # Les messages suivants ne s'affichent que si conditions.yml a dev: true
+  offline: "&7&l« &e&lSH &8&l» &7Rien n'est lancé : &e%player% &7n'est pas connecté."
+  not-run: "&7&l« &e&lSH &8&l» &7Rien n'est lancé : &e%condition% &7vaut &e%result%&7."
+  value-error-dev: "&7&l« &c&lSH &8&l» &7Valeur de la condition illisible : &c%error%"
+  syntax-error-dev: "&7&l« &c&lSH &8&l» &7Condition &c%condition% &7illisible : &c%error%"
+  # Réponses en usage normal
+  value-error: "&7&l« &c&lSH &8&l» &7Valeur de la condition illisible."
+  syntax-error: "&7&l« &c&lSH &8&l» &7Condition illisible (erreur de syntaxe)."
+  run-error: "&7&l« &c&lSH &8&l» &7La commande a échoué, voir la console."
+
+# /shtoast (toasts.yml). %item%, %type%, %player% : ce que l'émetteur a tapé, %commands% : formes permises
+toast:
+  unavailable: "&7&l« &c&lSH &8&l» &7/shtoast est éteint : voir toasts.yml, et PacketEvents doit être installé."
+  usage: "&7&l« &e&lSH &8&l» &7Utilisation : &e%commands%"
+  usage-send: "/shtoast <item> <TASK|GOAL|CHALLENGE> <joueur|global> <message>"
+  usage-reload: "/shtoast reload"
+  usage-separator: " &7ou &e"
+  invalid-item: "&7&l« &c&lSH &8&l» &cNom d'item invalide : %item%"
+  invalid-type: "&7&l« &c&lSH &8&l» &cType invalide : %type%. Valeurs possibles : TASK, GOAL, CHALLENGE."
+  # Cible « global » sans aucun joueur en ligne
+  nobody-online: "&7&l« &e&lSH &8&l» &eAucun joueur en ligne."
+  player-not-found: "&7&l« &c&lSH &8&l» &cJoueur non trouvé : %player%"
+  sent: "&7&l« &a&lSH &8&l» &aToast envoyé !"
+  internal-error: "&7&l« &c&lSH &8&l» &cUne erreur interne est survenue lors de l'envoi du toast. Voir la console."
+
+# /shmessageannouncer, alias /msa (annonces.yml). %id% : annonce, %player% : joueur saisi, %usage% : forme attendue,
+# %subcommands% : sous-commandes que l'expéditeur peut utiliser
+annonces:
+  inactive: "&7&l« &c&lSH &8&l» &7Les annonces sont éteintes : voir annonces.yml."
+  started: "&7&l« &a&lSH &8&l» &aLes annonces automatiques ont démarré."
+  stopped: "&7&l« &c&lSH &8&l» &cLes annonces automatiques ont été arrêtées."
+  already-running: "&7&l« &e&lSH &8&l» &eLes annonces automatiques sont déjà en cours."
+  not-running: "&7&l« &e&lSH &8&l» &eLes annonces automatiques ne sont pas en cours."
+  empty-rotation: "&7&l« &e&lSH &8&l» &eLa rotation est vide : rien à démarrer."
+  usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/msa <%subcommands%>"
+  invalid-usage: "&7&l« &c&lSH &8&l» &7Utilisation incorrecte. Essayez : &c/msa %usage%"
+  not-found: "&7&l« &c&lSH &8&l» &7L'annonce &c%id% &7n'existe pas."
+  player-not-found: "&7&l« &c&lSH &8&l» &7Le joueur &c%player% &7n'a pas été trouvé."
+  list-header-active: "&6--- Liste des annonces actives ---"
+  list-header-all: "&6--- Liste de toutes les annonces ---"
+  list-entry: "&7- &f%id%"
+  list-empty: "&7Aucune annonce à afficher."
+
+# /shcustomscommands (commandes.yml). %target% : nom saisi, %subcommands% : sous-commandes permises, %loaded-commands%,
+# %list-commands% : commandes chargées, %overridden-commands% : commandes reprises par un autre plugin
+commandes:
+  offline-player: "&7&l« &c&lSH &8&l» &cLe joueur %target% n'est pas connecté."
+  console-needs-player: "&7&l« &c&lSH &8&l» &7Depuis la console, indiquez un &cjoueur&7."
+  usage-available: "&7&l« &e&lSH &8&l» &7Utilisation : &e/shcustomscommands <%subcommands%>"
+  list: |-
+    &7&l« &6&lSH &8&l» &f%loaded-commands% commandes sont chargées :
+    &8• &7%list-commands%
+  list-overridden: "&7&l« &6&lSH &8&l» &6Commandes reprises par un autre plugin : &7%overridden-commands%"
+  # Mis entre parenthèses dans %overridden-commands% quand plus aucune commande ne répond à ce nom
+  list-overridden-none: "aucune"
