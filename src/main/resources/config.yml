@@ -27,6 +27,10 @@
 #   /shmessageannouncer <start|stop|reload|list|announce|send>
 #                                            Annonces automatiques (alias /msa). Voir annonces.yml.
 #   /shcustomscommands <reload|list>         Commandes personnalisées. Voir commandes.yml.
+#   /rc <liste> [joueur]                     Tire un lot d'une liste de tirage et lance ses commandes. Voir tirages.yml.
+#   /shqueuecommands <queue|reload|list|clear>
+#                                            Commandes en attente des joueurs hors ligne (alias /qc, /shqueuecommand).
+#                                            Voir file-attente.yml.
 #   /shcommands reload                       Relit config.yml, messages.yml et les fichiers des modules, et relance le
 #                                            cycle des rappels et des annonces. Si l'un des fichiers est invalide, rien
 #                                            n'est remplacé et le message donne le fichier et l'erreur. Marche depuis
@@ -41,16 +45,23 @@
 #   shcommands.conditions                    /ccmd (op par défaut ; la console l'utilise toujours).
 #   shcommands.toast                         /shtoast (op par défaut ; la console l'utilise toujours).
 #   shcommands.admin                         Toutes les sous-commandes d'administration (op par défaut).
-#   shcommands.admin.reload                  /shcommands reload, et reload de /ccmd, /shtoast, /shmessageannouncer
-#                                            et /shcustomscommands (op par défaut).
+#   shcommands.admin.reload                  /shcommands reload, et reload de /ccmd, /shtoast, /shmessageannouncer,
+#                                            /shcustomscommands, /rc et /qc (op par défaut).
 #   shcommands.admin.list                    /shcommands list et /shcustomscommands list (op par défaut).
+#   shcommands.random                        /rc <liste> [joueur] (op par défaut ; les commandes tirées partent de la
+#                                            console, ne jamais l'accorder aux joueurs).
+#   shcommands.admin.random                  /rc info (op par défaut).
+#   shcommands.queue                         /qc queue (op par défaut ; ne jamais l'accorder aux joueurs).
+#   shcommands.admin.queue                   /qc list et /qc clear (op par défaut) : shcommands.admin.queue.list et
+#                                            shcommands.admin.queue.clear.
 #   shcommands.admin.annonces                Toutes les sous-commandes de /shmessageannouncer ; une par sous-commande :
 #                                            shcommands.admin.annonces.start, .stop, .list, .announce, .send.
 #   shcommands.giveall                       /giveall (op par défaut).
 #   shcommands.giveall.command               /giveall <commande> (op par défaut).
 #
-# Chaque module a son fichier : conditions.yml (/ccmd), toasts.yml (/shtoast), annonces.yml (/shmessageannouncer) et
-# commandes.yml (/shcustomscommands et ses commandes). Les messages sont dans messages.yml.
+# Chaque module a son fichier : conditions.yml (/ccmd), toasts.yml (/shtoast), annonces.yml (/shmessageannouncer),
+# commandes.yml (/shcustomscommands et ses commandes), tirages.yml (/rc) et file-attente.yml (/qc). Les messages sont
+# dans messages.yml, la file des commandes en attente dans donnees/file-attente.yml.
 
 # Titres de /st et /sbt. Le texte se tape après les options et le joueur : codes & et &#rrggbb, placeholders
 # PlaceholderAPI résolus pour chaque joueur qui le reçoit. \n, un vrai retour à la ligne ou %nl% sépare le titre du

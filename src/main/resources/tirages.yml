@@ -1,0 +1,34 @@
+# Tirages au sort de commandes : une liste contient des lots. Un tirage choisit un lot selon son poids et exécute toutes
+# ses commandes depuis la console. Les boîtes, lucky blocks, PNJ, quêtes, bons et menus lancent les tirages avec
+# /rc <liste> <joueur>.
+#
+#   /rc <liste> [joueur]   Tire un lot de la liste et exécute ses commandes.
+#   /rc info [liste]       Les listes avec leur nombre de lots, ou les lots d'une liste avec leur chance.
+#   /rc reload             Relit ce fichier (comme /shcommands reload). Un fichier illisible annule le rechargement :
+#                          les listes déjà chargées restent actives.
+#
+# Permissions : shcommands.random pour lancer un tirage (op par défaut ; les commandes tirées partent de la console, ne
+# jamais la donner aux joueurs), shcommands.admin.random pour /rc info, shcommands.admin.reload pour /rc reload.
+#
+# Lots :
+#   poids       Chance du lot = son poids divisé par la somme des poids de la liste. Ajouter un lot baisse la chance
+#               des autres : /rc info <liste> affiche les pourcentages. Un poids de 0 met le lot de côté sans le
+#               supprimer.
+#   commandes   Les commandes du lot, sans le « / », exécutées dans l'ordre. {joueur} est remplacé par le joueur donné
+#               au tirage. Une liste dont un lot contient {joueur} refuse un tirage sans joueur.
+#
+# Les noms de listes ne tiennent pas compte des majuscules. « info » et « reload » ne peuvent pas être des noms de
+# listes. Une commande refusée ou inconnue est signalée à celui qui a lancé le tirage (la console pour les plugins).
+
+# Exemple :
+#   listes:
+#     exemple:
+#       - poids: 3
+#         commandes:
+#           - "give {joueur} diamond 1"
+#       - poids: 1
+#         commandes:
+#           - "give {joueur} emerald 2"
+#           - "say {joueur} a gagné deux émeraudes"
+
+listes: {}

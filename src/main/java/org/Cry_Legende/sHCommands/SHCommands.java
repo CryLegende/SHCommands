@@ -6,6 +6,8 @@ import org.Cry_Legende.sHCommands.annonces.Annonces;
 import org.Cry_Legende.sHCommands.annonces.AnnoncesCommande;
 import org.Cry_Legende.sHCommands.commandes.Commandes;
 import org.Cry_Legende.sHCommands.conditions.Conditions;
+import org.Cry_Legende.sHCommands.file.FileAttente;
+import org.Cry_Legende.sHCommands.tirages.Tirages;
 import org.Cry_Legende.sHCommands.toasts.Toasts;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
@@ -47,13 +49,17 @@ public class SHCommands extends JavaPlugin {
     private Toasts toasts;
     private Annonces annonces;
     private Commandes commandes;
+    private Tirages tirages;
+    private FileAttente fileAttente;
 
     /** Fichiers des modules, un par module : nom du module et fichier du dossier du plugin. */
     private static final List<String[]> MODULES = List.of(
         new String[] {"conditions", "conditions.yml"},
         new String[] {"toasts", "toasts.yml"},
         new String[] {"annonces", "annonces.yml"},
-        new String[] {"commandes", "commandes.yml"});
+        new String[] {"commandes", "commandes.yml"},
+        new String[] {"tirages", "tirages.yml"},
+        new String[] {"file-attente", "file-attente.yml"});
 
     @Override
     public void onEnable() {
@@ -76,10 +82,14 @@ public class SHCommands extends JavaPlugin {
         toasts = new Toasts(this);
         annonces = new Annonces(this);
         commandes = new Commandes(this);
+        tirages = new Tirages(this);
+        fileAttente = new FileAttente(this);
         conditions.enregistrer();
         toasts.enregistrer();
         new AnnoncesCommande(this, annonces).enregistrer();
         commandes.enregistrer();
+        tirages.enregistrer();
+        fileAttente.enregistrer();
         for (String[] module : MODULES) {
             appliquerModule(module[0], lireModule(module[1]));
         }
@@ -241,6 +251,9 @@ public class SHCommands extends JavaPlugin {
         if (commandes != null) {
             commandes.arreter();
         }
+        if (fileAttente != null) {
+            fileAttente.arreter();
+        }
     }
 
     /** Textes de messages.yml. */
@@ -269,6 +282,7 @@ public class SHCommands extends JavaPlugin {
     private static String[] contenus(String fichier) {
         return switch (fichier) {
             case "annonces.yml" -> new String[] {"interval_announcement_list", "announcements"};
+            case "tirages.yml" -> new String[] {"listes"};
             case "commandes.yml" -> new String[] {"commands-list"};
             default -> new String[0];
         };
@@ -280,6 +294,8 @@ public class SHCommands extends JavaPlugin {
             case "toasts" -> toasts.recharger(config);
             case "annonces" -> annonces.recharger(config);
             case "commandes" -> commandes.recharger(config);
+            case "tirages" -> tirages.recharger(config);
+            case "file-attente" -> fileAttente.recharger(config);
             default -> { }
         }
     }
@@ -353,7 +369,7 @@ public class SHCommands extends JavaPlugin {
         return true;
     }
 
-    /** Relit un seul module ({@code /ccmd reload}, {@code /shtoast reload}, {@code /msa reload}, {@code /shcustomscommands reload}). */
+    /** Relit un seul module ({@code /ccmd reload}, {@code /shtoast reload}, {@code /msa reload}, {@code /rc reload}, {@code /qc reload}...). */
     public void rechargerModule(CommandSender sender, String module) {
         rechargerFichiers(sender, List.of(module));
     }

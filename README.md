@@ -4,7 +4,7 @@
 
 # SHCommands
 
-*Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons (/ps), commande lancée pour tous (/giveall), masquer les joueurs (/hide), commandes à condition (/ccmd), toasts (/shtoast), annonces automatiques (/msa) et commandes personnalisées.*
+*Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons (/ps), commande lancée pour tous (/giveall), masquer les joueurs (/hide), commandes à condition (/ccmd), toasts (/shtoast), annonces automatiques (/msa), commandes personnalisées, tirages au sort de commandes (/rc) et commandes en attente des joueurs hors ligne (/qc).*
 
 <img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale%20%C2%B7%20Lobby-3aa655?style=for-the-badge" alt="SkyHand Opale · Lobby">
 
@@ -14,9 +14,9 @@
 
 ## Présentation
 
-Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons (/ps), commande lancée pour tous (/giveall), masquer les joueurs (/hide), commandes à condition (/ccmd), toasts (/shtoast), annonces automatiques (/msa) et commandes personnalisées.
+Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons (/ps), commande lancée pour tous (/giveall), masquer les joueurs (/hide), commandes à condition (/ccmd), toasts (/shtoast), annonces automatiques (/msa), commandes personnalisées, tirages au sort de commandes (/rc) et commandes en attente des joueurs hors ligne (/qc).
 
-`/sm` envoie un message coloré à un joueur, `/sbc` le même à tout le serveur, `/st` et `/sbt` un titre avec son sous-titre, `/sa` et `/sba` un texte en barre d'action, `/ps` lui joue un son ou une catégorie de la palette de sons, `/giveall` lance une commande pour tous les joueurs connectés, `/hide` masque les autres joueurs à celui qui le tape (et les lui montre de nouveau quand il le retape ; son choix suit le joueur d'une connexion à l'autre). Le plugin peut aussi montrer un titre et une barre d'action à chaque joueur qui se connecte, et faire défiler des lignes en barre d'action à intervalle régulier. Quatre modules ont chacun leur fichier : `/ccmd` lance une commande seulement si une condition est vraie, `/shtoast` envoie une notification de type progrès, `/shmessageannouncer` (alias `/msa`) diffuse des annonces automatiques, `/shcustomscommands` gère des commandes qui affichent un texte.
+`/sm` envoie un message coloré à un joueur, `/sbc` le même à tout le serveur, `/st` et `/sbt` un titre avec son sous-titre, `/sa` et `/sba` un texte en barre d'action, `/ps` lui joue un son ou une catégorie de la palette de sons, `/giveall` lance une commande pour tous les joueurs connectés, `/hide` masque les autres joueurs à celui qui le tape (et les lui montre de nouveau quand il le retape ; son choix suit le joueur d'une connexion à l'autre). Le plugin peut aussi montrer un titre et une barre d'action à chaque joueur qui se connecte, et faire défiler des lignes en barre d'action à intervalle régulier. Six modules ont chacun leur fichier : `/ccmd` lance une commande seulement si une condition est vraie, `/shtoast` envoie une notification de type progrès, `/shmessageannouncer` (alias `/msa`) diffuse des annonces automatiques, `/shcustomscommands` gère des commandes qui affichent un texte, `/rc` tire au sort un lot de commandes dans une liste, `/shqueuecommands` (alias `/qc`) garde les commandes destinées aux joueurs hors ligne.
 
 Utilisé sur : **Opale · Lobby**.
 
@@ -63,6 +63,25 @@ Du texte MiniMessage (les codes `&` sont admis) envoyé à tous les joueurs à i
 
 Chaque entrée de `commands-list` est une commande qui affiche un texte (lignes colorées, placeholders, liens cliquables, info-bulles) et prend la place d'une commande du serveur qui porterait le même nom. `/shcustomscommands list` (ou `/shcommands list`) montre les commandes chargées et celles qu'un autre plugin a reprises.
 
+### Tirages au sort (`tirages.yml`)
+
+Une liste contient des lots ; chaque lot a un `poids` et des `commandes`. `/rc <liste> [joueur]` choisit un lot selon son poids (chance = poids divisé par la somme des poids de la liste) et lance toutes ses commandes depuis la console, dans le fil de celui qui l'appelle : les plugins qui lancent `/rc` (boîtes, lucky blocks, PNJ, quêtes, bons, menus) regardent ce que le joueur a reçu juste après. `{joueur}` est remplacé par le joueur donné ; un poids de 0 met un lot de côté. `/rc info [liste]` montre les listes, ou les lots d'une liste avec leur chance. Une commande refusée ou en erreur est signalée à celui qui a lancé le tirage (la console pour les plugins). Les noms de listes ne tiennent pas compte des majuscules ; `info` et `reload` sont réservés.
+
+```yaml
+listes:
+  exemple:
+    - poids: 3
+      commandes:
+        - "give {joueur} diamond 1"
+    - poids: 1
+      commandes:
+        - "give {joueur} emerald 2"
+```
+
+### Commandes en attente (`file-attente.yml`)
+
+`/qc queue <joueur> <commande...>` exécute la commande tout de suite si le joueur est en ligne, sinon la garde dans `donnees/file-attente.yml` : elle part de la console `execution-delay-ticks` ticks après sa prochaine connexion (`%player%` et `%uuid%` y sont remplacés). Les commandes qui attendent depuis plus de `purge-after-days` jours sont supprimées, au démarrage, toutes les heures et à `/qc reload`. `/qc list [joueur]` montre le total et les files les plus longues, ou les commandes d'un joueur ; `/qc clear <joueur>` les retire. Les joueurs sont reconnus par leur UUID hors ligne. Le fichier est réécrit hors du fil principal, par regroupement des demandes proches.
+
 ## Dépendances
 
 - Optionnelles : `PlaceholderAPI` (placeholders dans les textes), `packetevents` (toasts)
@@ -86,6 +105,11 @@ Chaque entrée de `commands-list` est une commande qui affiche un texte (lignes 
 | `/shmessageannouncer start\|stop\|list\|announce\|send` | `/msa` | Annonces automatiques : démarrer, arrêter, lister, envoyer à tous ou à un joueur | `shcommands.admin.annonces.<sous-commande>` |
 | `/shmessageannouncer reload`, `/ccmd reload`, `/shtoast reload`, `/shcustomscommands reload` | — | Relit le fichier du module | `shcommands.admin.reload` |
 | `/shcustomscommands list` | — | Liste les commandes personnalisées chargées | `shcommands.admin.list` |
+| `/rc <liste> [joueur]` | — | Tire un lot de la liste et lance ses commandes depuis la console | `shcommands.random` |
+| `/rc info [liste]` | — | Les listes, ou les lots d'une liste avec leur chance | `shcommands.admin.random` |
+| `/shqueuecommands queue <joueur> <commande...>` | `/qc`, `/shqueuecommand` | Lance la commande tout de suite si le joueur est connecté, sinon la met en attente | `shcommands.queue` |
+| `/shqueuecommands list [joueur]`, `clear <joueur>` | `/qc` | Commandes en attente : consulter, retirer celles d'un joueur | `shcommands.admin.queue.list`, `shcommands.admin.queue.clear` |
+| `/rc reload`, `/shqueuecommands reload` | `/qc` | Relit le fichier du module | `shcommands.admin.reload` |
 | `/shcommands reload` | — | Relit `config.yml`, `messages.yml` et les fichiers des modules. Si l'un d'eux est invalide, rien n'est remplacé. | `shcommands.admin.reload` |
 | `/shcommands list` | — | Liste les commandes personnalisées chargées | `shcommands.admin.list` |
 
@@ -101,6 +125,12 @@ Chaque entrée de `commands-list` est une commande qui affiche un texte (lignes 
 | `shcommands.admin` | Toutes les sous-commandes d'administration | `op` |
 | `shcommands.admin.reload` | `/shcommands reload` et le `reload` de chaque module | `op` |
 | `shcommands.admin.list` | `/shcommands list` et `/shcustomscommands list` | `op` |
+| `shcommands.random` | `/rc <liste> [joueur]` (les commandes tirées partent de la console : jamais aux joueurs) | `op` |
+| `shcommands.admin.random` | `/rc info` | `op` |
+| `shcommands.queue` | `/shqueuecommands queue` (la commande part de la console : jamais aux joueurs) | `op` |
+| `shcommands.admin.queue` | `/shqueuecommands list` et `clear` | `op` |
+| `shcommands.admin.queue.list` | `/shqueuecommands list` | `op` |
+| `shcommands.admin.queue.clear` | `/shqueuecommands clear` | `op` |
 | `shcommands.admin.annonces` | Toutes les sous-commandes de `/shmessageannouncer` | `op` |
 | `shcommands.admin.annonces.start` | `/shmessageannouncer start` | `op` |
 | `shcommands.admin.annonces.stop` | `/shmessageannouncer stop` | `op` |
@@ -121,7 +151,10 @@ plugins/SHCommands/
 ├── <a href="src/main/resources/conditions.yml">conditions.yml</a>
 ├── <a href="src/main/resources/toasts.yml">toasts.yml</a>
 ├── <a href="src/main/resources/annonces.yml">annonces.yml</a>
-└── <a href="src/main/resources/commandes.yml">commandes.yml</a>
+├── <a href="src/main/resources/commandes.yml">commandes.yml</a>
+├── <a href="src/main/resources/tirages.yml">tirages.yml</a>
+├── <a href="src/main/resources/file-attente.yml">file-attente.yml</a>
+└── donnees/file-attente.yml
 </pre>
 
 | Section de `config.yml` | Rôle |
@@ -133,7 +166,7 @@ plugins/SHCommands/
 | `visibilite` | `/hide` : `actif` (éteint par défaut), `cecite` (ticks), `son-masque`, `son-affiche` |
 | `sons` | Palette de sons jouée par `/ps <joueur> <catégorie>` |
 
-`titres`, `accueil`, `rappels`, `visibilite` et `sons` se relisent avec `/shcommands reload`, comme les quatre fichiers de module : chacun a `actif` pour allumer ou éteindre son module sur un serveur.
+`titres`, `accueil`, `rappels`, `visibilite` et `sons` se relisent avec `/shcommands reload`, comme les six fichiers de module : chacun a `actif` pour allumer ou éteindre son module sur un serveur.
 
 | Fichier | Contenu |
 |---|---|
@@ -141,6 +174,8 @@ plugins/SHCommands/
 | `toasts.yml` | `actif` |
 | `annonces.yml` | `actif`, `announcer_enabled`, `announcer_random`, `announce_interval`, `sound`, `interval_announcement_list`, `announcements` |
 | `commandes.yml` | `actif`, `commands-list` (par commande : `settings` et `message`) |
+| `tirages.yml` | `listes` (par liste : des lots avec `poids` et `commandes`) |
+| `file-attente.yml` | `execution-delay-ticks`, `purge-after-days`, `list-lines` ; la file elle-même est dans `donnees/file-attente.yml` |
 
 ## Compilation
 

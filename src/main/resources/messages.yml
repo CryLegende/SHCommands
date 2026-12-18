@@ -126,3 +126,58 @@ commandes:
   list-overridden: "&7&l« &6&lSH &8&l» &6Commandes reprises par un autre plugin : &7%overridden-commands%"
   # Mis entre parenthèses dans %overridden-commands% quand plus aucune commande ne répond à ce nom
   list-overridden-none: "aucune"
+
+# /rc (tirages.yml). %liste% : liste visée, %commande% : commande du lot, %erreur% : cause, %usage% : formes permises,
+# %nombre%, %lots%, %total%, %chance%, %poids% : chiffres de /rc info, %autres% : commandes du lot au-delà de la première
+tirages:
+  usage: "&7&l« &c&lSH &8&l» &7Utilisation &c%usage%"
+  # Les formes de la commande insérées dans %usage%, selon les permissions de celui qui l'a tapée
+  usage-formes:
+    tirage: "/rc <liste> [joueur]"
+    info: "/rc info [liste]"
+    reload: "/rc reload"
+    # Placé entre deux formes
+    separateur: " &8· &c"
+  aucune-permission: "&7&l« &c&lSH &8&l» &7Vous n'avez pas la permission d'utiliser cette commande."
+  tirage:
+    liste-inconnue: "&7&l« &c&lSH &8&l» &7La liste &c%liste% &7n'existe pas &8(/rc info)&7."
+    liste-vide: "&7&l« &c&lSH &8&l» &7La liste &c%liste% &7n'a aucun lot avec un poids."
+    joueur-manquant: "&7&l« &c&lSH &8&l» &7La liste &c%liste% &7attend un joueur &8(/rc %liste% <joueur>)&7."
+    commande-refusee: "&7&l« &c&lSH &8&l» &7Liste &c%liste%&7, commande refusée ou inconnue &8» &f%commande%"
+    commande-en-erreur: "&7&l« &c&lSH &8&l» &7Liste &c%liste%&7, commande en erreur &8» &f%commande% &8(%erreur%)"
+  info:
+    listes-titre: "&7&l« &a&lSH &8&l» &a%nombre% &7listes de tirage"
+    listes-ligne: "&8 • &a%liste% &8- &7%lots% lots, poids total %total%"
+    lots-titre: "&7&l« &a&lSH &8&l» &7Liste &a%liste% &8- &7%lots% lots, poids total %total%"
+    lots-ligne: "&8 • &e%chance% &8(poids %poids%) &7%commande%%autres%"
+    lots-autres: " &8+%nombre%"
+    lot-de-cote: "&8 • &7de côté &8(poids 0) &8%commande%%autres%"
+
+# /qc (file-attente.yml). Chaque message part après le préfixe ; un message vide est désactivé.
+# %player% : joueur, %command% : commande, %count% : nombre de commandes, %subcommands% : sous-commandes permises,
+# %age% : ancienneté, %players% : nombre de joueurs, %more% : lignes non affichées
+file-attente:
+  prefix: "&8[&6SHQC&8] &r"
+  command-queued: "&7La commande pour &e%player% &7a été mise en file d'attente : &f/%command%"
+  command-executed-immediately: "&7La commande pour &e%player% &7a été exécutée directement : &f/%command%"
+  player-not-found: "&cLe joueur &e%player% &cn'a pas été trouvé ou ne s'est jamais connecté."
+  no-permission: "&cVous n'avez pas la permission d'utiliser cette commande."
+  invalid-usage: "&cUsage incorrect. Utilisez : /shqueuecommands queue <Joueur> <Commande>"
+  usage: "&7Utilisation : &e/shqueuecommands <%subcommands%>"
+  # /qc list et /qc clear
+  list-empty: "&7Aucune commande en attente."
+  list-summary: "&e%count% &7commande(s) en attente pour &e%players% &7joueur(s)."
+  list-player: "&8- &e%player% &7: &f%count% &7(la plus ancienne : %age%)"
+  list-player-header: "&7Commandes en attente de &e%player% &7(%count%) :"
+  list-command: "&8- &f/%command% &7(%age%)"
+  list-more: "&7... et &e%more% &7autre(s)."
+  # %age% : ancienneté d'une commande en jours et heures, en heures et minutes, ou en minutes
+  age-days: "%days% j %hours% h"
+  age-hours: "%hours% h %minutes% min"
+  age-minutes: "%minutes% min"
+  list-player-none: "&e%player% &7n'a aucune commande en attente."
+  clear-usage: "&cUsage incorrect. Utilisez : /shqueuecommands clear <Joueur>"
+  clear-done: "&e%count% &7commande(s) en attente retirée(s) pour &e%player%&7."
+  # Envoyé au joueur après l'exécution de ses commandes en attente, par exemple :
+  # "&7%count% commande(s) en attente ont été exécutées pour vous."
+  commands-executed-on-join: ""
