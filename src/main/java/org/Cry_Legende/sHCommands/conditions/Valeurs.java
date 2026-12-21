@@ -33,7 +33,7 @@ final class Valeurs {
     private final long demarrage = System.currentTimeMillis();
 
     private static Pattern parametre(String nom) {
-        return Pattern.compile("-" + nom + ":([A-Za-z0-9%._]*)-");
+        return Pattern.compile("-" + nom + ":([A-Za-z0-9%._+]*)-");
     }
 
     /** Une connexion de plus : le joueur est là depuis maintenant. */

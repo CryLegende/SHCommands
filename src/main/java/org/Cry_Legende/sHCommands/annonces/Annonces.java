@@ -34,6 +34,10 @@ public final class Annonces {
     private volatile Map<String, Annonce> annonces = Map.of();
     private volatile List<String> rotation = List.of();
     private volatile List<String> rotationEcrite = List.of();
+    /** Condition d'envoi de certaines annonces (section conditions) : l'annonce ne part qu'aux joueurs pour qui elle est vraie. */
+    private volatile Map<String, String> conditions = Map.of();
+    /** Conditions illisibles déjà signalées en console : une ligne par condition, pas une par joueur et par tour. */
+    private final Set<String> erreursSignalees = ConcurrentHashMap.newKeySet();
     private volatile boolean actif;
     private volatile boolean demarrageAuto;
     private volatile boolean aleatoire;
@@ -68,6 +72,24 @@ public final class Annonces {
         }
         annonces = Collections.unmodifiableMap(lues);
 
+        Map<String, String> lesConditions = new LinkedHashMap<>();
+        ConfigurationSection sectionConditions = config.getConfigurationSection("conditions");
+        if (sectionConditions != null) {
+            for (String id : sectionConditions.getKeys(false)) {
+                String condition = sectionConditions.getString(id, "");
+                if (condition == null || condition.isBlank()) {
+                    continue;
+                }
+                if (!lues.containsKey(id)) {
+                    plugin.getLogger().warning("annonces.yml : conditions." + id + " ne correspond à aucune annonce de announcements, ignorée.");
+                    continue;
+                }
+                lesConditions.put(id, condition.strip());
+            }
+        }
+        conditions = Collections.unmodifiableMap(lesConditions);
+        erreursSignalees.clear();
+
         // Un nom de la rotation sans annonce serait un trou silencieux d'un intervalle entier : il est sauté et signalé
         rotationEcrite = List.copyOf(config.getStringList("interval_announcement_list"));
         List<String> valides = new ArrayList<>();
@@ -80,7 +102,8 @@ public final class Annonces {
         }
         rotation = List.copyOf(valides);
         if (actif) {
-            plugin.getLogger().info("Annonces : " + lues.size() + " annonce(s), " + valides.size() + " dans la rotation.");
+            plugin.getLogger().info("Annonces : " + lues.size() + " annonce(s), " + valides.size() + " dans la rotation"
+                + (lesConditions.isEmpty() ? "." : ", " + lesConditions.size() + " avec une condition d'envoi."));
         }
         if (actif && demarrageAuto) {
             demarrer();
@@ -179,7 +202,8 @@ public final class Annonces {
     /**
      * Envoie l'annonce à tous les joueurs de ce serveur, chacun avec ses propres placeholders, ou avec ceux de
      * {@code parseur} s'il est donné (évaluée alors une seule fois). L'envoi à un joueur part sur son fil ; une
-     * évaluation qui échoue pour l'un ne coupe pas les autres.
+     * évaluation qui échoue pour l'un ne coupe pas les autres. Une annonce qui a une condition d'envoi ne part
+     * qu'aux joueurs pour qui elle est vraie (toujours évaluée avec les placeholders de chaque joueur).
      */
     void diffuser(String id, Player parseur) {
         Annonce annonce = annonces.get(id);
@@ -190,11 +214,34 @@ public final class Annonces {
         Map<String, Component> evalues = new ConcurrentHashMap<>();
         List<Component> commun = parseur != null ? composants(annonce, parseur, evalues) : null;
         for (Player joueur : List.copyOf(Bukkit.getOnlinePlayers())) {
-            chez(joueur, id, () -> envoyer(joueur, commun != null ? commun : composants(annonce, joueur, evalues)));
+            chez(joueur, id, () -> {
+                if (pourLui(id, joueur)) {
+                    envoyer(joueur, commun != null ? commun : composants(annonce, joueur, evalues));
+                }
+            });
         }
     }
 
-    /** Envoie l'annonce à un seul joueur, avec ses placeholders. */
+    /**
+     * Vrai si l'annonce peut partir à ce joueur : pas de condition d'envoi, ou condition vraie pour lui. Une condition
+     * illisible n'envoie rien et est signalée une fois en console.
+     */
+    private boolean pourLui(String id, Player joueur) {
+        String condition = conditions.get(id);
+        if (condition == null) {
+            return true;
+        }
+        try {
+            return plugin.conditions().verifier(condition, joueur);
+        } catch (RuntimeException e) {
+            if (erreursSignalees.add(id)) {
+                plugin.getLogger().warning("annonces.yml : condition de « " + id + " » illisible, l'annonce n'est envoyée à personne : " + e.getMessage());
+            }
+            return false;
+        }
+    }
+
+    /** Envoie l'annonce à un seul joueur, avec ses placeholders, sans regarder sa condition d'envoi (envoi demandé à la main). */
     void envoyerA(Player joueur, String id) {
         Annonce annonce = annonces.get(id);
         if (annonce != null) {

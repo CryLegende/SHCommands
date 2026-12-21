@@ -41,6 +41,14 @@ interval_announcement_list:
 - trade
 - regles
 
+# Condition d'envoi (facultatif) : une annonce nommée ici ne part qu'aux joueurs pour qui sa condition est vraie,
+# évaluée pour chacun à chaque envoi. Même écriture que /ccmd (conditions.yml) : nombres et placeholders comparés
+# avec > = <, reliés par & (et), | (ou), ! (non) et des parenthèses, valeurs -perm:<permission>- (1 ou 0), -ping-…
+# Une condition illisible n'envoie l'annonce à personne et le dit une fois en console. /msa send ne la regarde pas.
+# Exemple : n'envoyer « 300votes » qu'aux joueurs sous 300 votes ce mois-ci qui n'ont pas le grade VIP+ ou plus :
+#   300votes: "%shvotesreward_votes_monthly%<300 & -perm:group.vip+-=0"
+conditions: {}
+
 # Définition des annonces. Chaque ligne est du MiniMessage (couleurs, clics, info-bulles) ; <br> saute une ligne à
 # l'intérieur d'une même annonce.
 announcements:

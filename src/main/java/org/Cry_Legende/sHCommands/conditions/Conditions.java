@@ -59,6 +59,21 @@ public final class Conditions implements TabExecutor, Listener {
         }
     }
 
+    /**
+     * Évalue une condition écrite comme celles de /ccmd pour un joueur : placeholders de PlaceholderAPI, puis
+     * -valeurs-, puis la comparaison. À appeler sur le fil du joueur.
+     *
+     * @throws IllegalArgumentException si la condition ne se lit pas (message lisible pour la console)
+     */
+    public boolean verifier(String condition, Player joueur) {
+        String texte = valeurs.remplacer(SHCommands.placeholders(joueur, condition), joueur);
+        try {
+            return new Expression(texte).evaluate();
+        } catch (Expression.ParseException e) {
+            throw new IllegalArgumentException("« " + texte + " » : " + e.getMessage(), e);
+        }
+    }
+
     /** Relit conditions.yml. */
     public void recharger(ConfigurationSection config) {
         actif = config.getBoolean("actif", true);

@@ -257,6 +257,10 @@ public class SHCommands extends JavaPlugin {
     }
 
     /** Textes de messages.yml. */
+    public Conditions conditions() {
+        return conditions;
+    }
+
     public Messages messages() {
         return messages;
     }
@@ -281,7 +285,7 @@ public class SHCommands extends JavaPlugin {
     /** Sections de contenu d'un fichier de module : les exemples du jar n'y sont jamais recopiés. */
     private static String[] contenus(String fichier) {
         return switch (fichier) {
-            case "annonces.yml" -> new String[] {"interval_announcement_list", "announcements"};
+            case "annonces.yml" -> new String[] {"interval_announcement_list", "announcements", "conditions"};
             case "tirages.yml" -> new String[] {"listes"};
             case "commandes.yml" -> new String[] {"commands-list"};
             default -> new String[0];

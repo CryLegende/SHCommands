@@ -59,6 +59,8 @@ La section `rappels` envoie, toutes les `intervalle` secondes, la ligne suivante
 
 Du texte MiniMessage (les codes `&` sont admis) envoyé à tous les joueurs à intervalle régulier, avec un son et les placeholders de PlaceholderAPI évalués pour chaque joueur. La rotation est la liste `interval_announcement_list` ; aucune annonce n'est envoyée à un serveur vide. `/shmessageannouncer start|stop|reload|list|announce|send` pilote le tout, depuis le jeu comme depuis la console. Les clés du fichier gardent leur nom : les fiches d'évènement posent et retirent des annonces par leur chemin.
 
+Une annonce peut avoir une **condition d'envoi** (section `conditions`, même écriture que `/ccmd`) : elle ne part alors qu'aux joueurs pour qui la condition est vraie, évaluée pour chacun à chaque envoi. Exemple : `300votes: "%shvotesreward_votes_monthly%<300 & -perm:group.vip+-=0"` ne parle du grade VIP+ qu'aux joueurs sous 300 votes ce mois-ci qui ne l'ont pas déjà. Une condition illisible n'envoie l'annonce à personne et le dit une fois en console ; `/msa send` ne regarde pas la condition. Dans `-perm:<permission>-`, une permission peut contenir un `+` (`group.vip+`).
+
 ### Commandes personnalisées (`commandes.yml`)
 
 Chaque entrée de `commands-list` est une commande qui affiche un texte (lignes colorées, placeholders, liens cliquables, info-bulles) et prend la place d'une commande du serveur qui porterait le même nom. `/shcustomscommands list` (ou `/shcommands list`) montre les commandes chargées et celles qu'un autre plugin a reprises.
@@ -172,7 +174,7 @@ plugins/SHCommands/
 |---|---|
 | `conditions.yml` | `actif`, `dev` (détail de ce que lit et décide `/ccmd`), `anciennes-formes` |
 | `toasts.yml` | `actif` |
-| `annonces.yml` | `actif`, `announcer_enabled`, `announcer_random`, `announce_interval`, `sound`, `interval_announcement_list`, `announcements` |
+| `annonces.yml` | `actif`, `announcer_enabled`, `announcer_random`, `announce_interval`, `sound`, `interval_announcement_list`, `conditions`, `announcements` |
 | `commandes.yml` | `actif`, `commands-list` (par commande : `settings` et `message`) |
 | `tirages.yml` | `listes` (par liste : des lots avec `poids` et `commandes`) |
 | `file-attente.yml` | `execution-delay-ticks`, `purge-after-days`, `list-lines` ; la file elle-même est dans `donnees/file-attente.yml` |
