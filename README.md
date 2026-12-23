@@ -82,7 +82,7 @@ listes:
 
 ### Commandes en attente (`file-attente.yml`)
 
-`/qc queue <joueur> <commande...>` exécute la commande tout de suite si le joueur est en ligne, sinon la garde dans `donnees/file-attente.yml` : elle part de la console `execution-delay-ticks` ticks après sa prochaine connexion (`%player%` et `%uuid%` y sont remplacés). Les commandes qui attendent depuis plus de `purge-after-days` jours sont supprimées, au démarrage, toutes les heures et à `/qc reload`. `/qc list [joueur]` montre le total et les files les plus longues, ou les commandes d'un joueur ; `/qc clear <joueur>` les retire. Les joueurs sont reconnus par leur UUID hors ligne. Le fichier est réécrit hors du fil principal, par regroupement des demandes proches.
+`/qc queue <joueur> <commande...>` exécute la commande tout de suite si le joueur est en ligne, sinon la garde dans `donnees/file-attente.yml` : elle part de la console `execution-delay-ticks` ticks après sa prochaine connexion (`%player%` et `%uuid%` y sont remplacés). Les commandes qui attendent depuis plus de `purge-after-days` jours sont supprimées, au démarrage, toutes les heures et à `/qc reload`. `/qc list [joueur]` montre le total et les files les plus longues, ou les commandes d'un joueur ; `/qc clear <joueur>` les retire. Les joueurs sont reconnus par leur UUID hors ligne ; un pseudo que le serveur n'a pas en mémoire est vérifié hors du fil principal (déjà venu, ou refusé avec un message), et les demandes sont traitées dans l'ordre où elles arrivent. Le fichier est réécrit hors du fil principal, par regroupement des demandes proches.
 
 ## Dépendances
 

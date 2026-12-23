@@ -33,6 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 /**
  * /shqueuecommands (alias /qc) : met en file d'attente les commandes destinées aux joueurs hors ligne ; elles partent de
@@ -50,8 +51,13 @@ public final class FileAttente implements TabExecutor, Listener {
     /** Intervalle entre deux purges des commandes trop anciennes : une heure. */
     private static final long PURGE_TICKS = 20L * 60L * 60L;
 
+    /** Une commande demandée par /qc queue : pseudo tel qu'il est tapé, puis avec ses vraies majuscules si le serveur le connaît. */
+    private record Demande(CommandSender sender, String tape, String nom, UUID uuid, String commande) {
+    }
+
     private final SHCommands plugin;
     private final Map<UUID, List<Attente>> file = new ConcurrentHashMap<>();
+    private final Demandes<Demande> demandes = new Demandes<>(this::finir);
     private final File fichier;
     private final Object verrou = new Object();
     private final AtomicBoolean ecritureDemandee = new AtomicBoolean();
@@ -90,6 +96,12 @@ public final class FileAttente implements TabExecutor, Listener {
             purge.cancel();
             purge = null;
         }
+        // Une commande dont le joueur était encore en vérification n'est pas perdue : elle attend sa prochaine connexion
+        demandes.terminer(d -> Bukkit.getOfflinePlayer(d.uuid()).hasPlayedBefore(), (d, dejaVenu) -> {
+            if (dejaVenu || Bukkit.getPlayer(d.uuid()) != null) {
+                ajouter(d.uuid(), d.commande());
+            }
+        });
         ecrire();
     }
 
@@ -223,10 +235,16 @@ public final class FileAttente implements TabExecutor, Listener {
         if (enLigne != null) {
             return enLigne;
         }
-        // Le cache de noms rétablit la casse exacte, qui change l'UUID hors ligne
-        OfflinePlayer connu = Bukkit.getOfflinePlayerIfCached(nom);
-        String exact = connu != null && connu.getName() != null ? connu.getName() : nom;
-        return Bukkit.getOfflinePlayer(UUID.nameUUIDFromBytes(("OfflinePlayer:" + exact).getBytes(StandardCharsets.UTF_8)));
+        return Bukkit.getOfflinePlayer(uuidHorsLigne(nomExact(Bukkit.getOfflinePlayerIfCached(nom), nom)));
+    }
+
+    /** Le cache de noms rétablit la casse exacte, qui change l'UUID hors ligne. */
+    private static String nomExact(OfflinePlayer connu, String nom) {
+        return connu != null && connu.getName() != null ? connu.getName() : nom;
+    }
+
+    private static UUID uuidHorsLigne(String nom) {
+        return UUID.nameUUIDFromBytes(("OfflinePlayer:" + nom).getBytes(StandardCharsets.UTF_8));
     }
 
     private static void executer(String commande, Player joueur) {
@@ -342,22 +360,40 @@ public final class FileAttente implements TabExecutor, Listener {
             envoyer(sender, "file-attente.invalid-usage");
             return;
         }
-        String nom = args[1];
-        String commande = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
-        Player enLigne = Bukkit.getPlayerExact(nom);
-        if (enLigne != null && enLigne.isOnline()) {
-            // Le joueur est en ligne : la commande part tout de suite
-            executer(commande, enLigne);
-            envoyerResultat(sender, "file-attente.command-executed-immediately", "%player%", enLigne.getName(), "%command%", commande);
+        OfflinePlayer connu = Bukkit.getOfflinePlayerIfCached(args[1]);
+        String nom = nomExact(connu, args[1]);
+        UUID uuid = uuidHorsLigne(nom);
+        Demande demande = new Demande(sender, args[1], nom, uuid, String.join(" ", Arrays.copyOfRange(args, 2, args.length)));
+        // Dans le cache sous l'UUID de ce serveur : il s'y est connecté, son fichier de joueur n'a rien à apprendre
+        if (connu != null && (connu.isOnline() || connu.getUniqueId().equals(uuid))) {
+            demandes.ajouter(demande);
             return;
         }
-        OfflinePlayer cible = joueurParNom(nom);
-        if (cible != null && (cible.hasPlayedBefore() || cible.isOnline())) {
-            ajouter(cible.getUniqueId(), commande);
-            envoyerResultat(sender, "file-attente.command-queued", "%player%", cible.getName() != null ? cible.getName() : nom,
-                "%command%", commande);
+        // hasPlayedBefore lit et décompresse tout le fichier du joueur : hors du fil principal
+        Consumer<Boolean> reponse = demandes.attendre(demande);
+        Bukkit.getAsyncScheduler().runNow(plugin, t -> {
+            boolean dejaVenu = false;
+            try {
+                dejaVenu = Bukkit.getOfflinePlayer(uuid).hasPlayedBefore();
+            } finally {
+                reponse.accept(dejaVenu);
+                Bukkit.getScheduler().runTask(plugin, demandes::avancer);
+            }
+        });
+    }
+
+    /** Fin d'une demande, sur le fil principal : la commande part, attend la prochaine connexion, ou est refusée. */
+    private void finir(Demande d, boolean dejaVenu) {
+        Player enLigne = Bukkit.getPlayerExact(d.nom());
+        if (enLigne != null && enLigne.isOnline()) {
+            // Le joueur est en ligne : la commande part tout de suite
+            executer(d.commande(), enLigne);
+            envoyerResultat(d.sender(), "file-attente.command-executed-immediately", "%player%", enLigne.getName(), "%command%", d.commande());
+        } else if (dejaVenu) {
+            ajouter(d.uuid(), d.commande());
+            envoyerResultat(d.sender(), "file-attente.command-queued", "%player%", d.nom(), "%command%", d.commande());
         } else {
-            envoyer(sender, "file-attente.player-not-found", "%player%", nom);
+            envoyer(d.sender(), "file-attente.player-not-found", "%player%", d.tape());
         }
     }
 
