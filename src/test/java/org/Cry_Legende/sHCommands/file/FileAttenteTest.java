@@ -38,11 +38,12 @@ class FileAttenteTest {
         Attente cle = new Attente("shcrates givekey Bob ordinaire 1", 5L);
         Attente son = new Attente("ps Bob recompense", 5L);
         // Deux votes dans la même milliseconde : deux commandes identiques, deux clés
-        Map<UUID, List<Attente>> file = new ConcurrentHashMap<>(Map.of(HORS_LIGNE, new CopyOnWriteArrayList<>(List.of(cle, son, cle))));
+        Attente autreCle = new Attente("shcrates givekey Bob ordinaire 1", 5L);
+        Map<UUID, List<Attente>> file = new ConcurrentHashMap<>(Map.of(HORS_LIGNE, new CopyOnWriteArrayList<>(List.of(cle, son, autreCle))));
         assertTrue(FileAttente.retirer(file, HORS_LIGNE, cle));
-        assertEquals(List.of(son, cle), file.get(HORS_LIGNE));
-        assertTrue(FileAttente.retirer(file, HORS_LIGNE, cle));
-        assertFalse(FileAttente.retirer(file, HORS_LIGNE, cle));
+        assertFalse(FileAttente.retirer(file, HORS_LIGNE, cle), "la seconde clé attend son tour, derrière le son");
+        assertEquals(List.of(son, autreCle), file.get(HORS_LIGNE));
+        assertTrue(FileAttente.retirer(file, HORS_LIGNE, autreCle));
         assertTrue(FileAttente.retirer(file, HORS_LIGNE, son));
         assertFalse(file.containsKey(HORS_LIGNE), "plus rien en attente : le joueur sort de la file");
         assertFalse(FileAttente.retirer(file, HORS_LIGNE, son));

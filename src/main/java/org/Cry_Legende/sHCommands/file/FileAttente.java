@@ -340,11 +340,15 @@ public final class FileAttente implements TabExecutor, Listener {
         plugin.getLogger().info(joueur.getName() + " : " + faites + " commande(s) en attente exécutée(s) sur " + commandes.size() + ".");
     }
 
-    /** Retire une commande de la file d'un joueur, sous le même verrou que l'ajout ; faux si elle n'y est plus. */
+    /**
+     * Retire une commande de la file d'un joueur, sous le même verrou que l'ajout ; faux si elle n'y est plus. Celle-là et pas
+     * une pareille : deux votes dans la même milliseconde se ressemblent en tout, et après deux connexions rapprochées la
+     * seconde partirait à la place de la première, avant son tour.
+     */
     static boolean retirer(Map<UUID, List<Attente>> file, UUID uuid, Attente attente) {
         boolean[] retiree = new boolean[1];
         file.computeIfPresent(uuid, (k, commandes) -> {
-            retiree[0] = commandes.remove(attente);
+            retiree[0] = commandes.removeIf(a -> a == attente);
             return commandes.isEmpty() ? null : commandes;
         });
         return retiree[0];
