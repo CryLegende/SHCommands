@@ -49,6 +49,11 @@ public final class FileAttente implements TabExecutor, Listener {
     private static final String DROIT_RELOAD = "shcommands.admin.reload";
     private static final String DROIT_LIST = "shcommands.admin.queue.list";
     private static final String DROIT_CLEAR = "shcommands.admin.queue.clear";
+    /**
+     * Commandes lancées au plus dans un tick pour un joueur qui se connecte : après des semaines de votes il peut en avoir un
+     * millier, qui figeraient le serveur si elles partaient d'un coup.
+     */
+    private static final int PAR_TICK = 50;
 
     /** Un joueur désigné par un pseudo tapé : son nom exact et son UUID sur ce serveur ; {@code dejaVenu} : pas besoin de le vérifier. */
     private record Vise(String nom, UUID uuid, boolean dejaVenu) {
@@ -289,15 +294,28 @@ public final class FileAttente implements TabExecutor, Listener {
 
     private void jouer(UUID uuid) {
         Player joueur = Bukkit.getPlayer(uuid);
-        if (joueur == null || !joueur.isOnline()) {
-            return; // Reparti : la file est gardée pour sa prochaine connexion
+        List<Attente> commandes = file.get(uuid);
+        if (joueur == null || commandes == null) {
+            return; // Reparti (la file est gardée pour sa prochaine connexion), ou commandes déjà lancées
         }
-        List<Attente> commandes = file.remove(uuid);
-        if (commandes == null || commandes.isEmpty()) {
-            return; // Déjà traitées par une connexion précédente
-        }
-        int faites = 0;
-        for (Attente a : commandes) {
+        jouer(joueur, List.copyOf(commandes), 0, 0);
+    }
+
+    /**
+     * Lance les commandes à partir de {@code debut}, la suite au tick suivant. Chacune sort de la file juste avant de partir :
+     * si le joueur s'en va ou si le serveur s'arrête, celles qui restent attendent sa prochaine connexion.
+     */
+    private void jouer(Player joueur, List<Attente> commandes, int debut, int dejaFaites) {
+        UUID uuid = joueur.getUniqueId();
+        int faites = dejaFaites;
+        int fin = Math.min(commandes.size(), debut + PAR_TICK);
+        for (Attente a : commandes.subList(debut, fin)) {
+            if (Bukkit.getPlayer(uuid) != joueur) {
+                break;
+            }
+            if (!retirer(file, uuid, a)) {
+                continue; // Partie à une connexion précédente, ou effacée par /qc clear
+            }
             try {
                 if (executer(a.command(), joueur)) {
                     faites++;
@@ -309,12 +327,27 @@ public final class FileAttente implements TabExecutor, Listener {
                 plugin.getLogger().warning("Commande en file en erreur pour " + joueur.getName() + " (" + a.command() + ") : " + e.getMessage());
             }
         }
+        // Après l'exécution, pour que les commandes retirées le soient aussi sur le disque
+        demanderEcriture();
+        if (fin < commandes.size() && Bukkit.getPlayer(uuid) == joueur) {
+            int total = faites;
+            Bukkit.getGlobalRegionScheduler().runDelayed(plugin, t -> jouer(joueur, commandes, fin, total), 1);
+            return;
+        }
         if (faites > 0) {
             envoyer(joueur, "file-attente.commands-executed-on-join", "%count%", String.valueOf(faites));
         }
         plugin.getLogger().info(joueur.getName() + " : " + faites + " commande(s) en attente exécutée(s) sur " + commandes.size() + ".");
-        // Après l'exécution, pour que les commandes retirées le soient aussi sur le disque
-        demanderEcriture();
+    }
+
+    /** Retire une commande de la file d'un joueur, sous le même verrou que l'ajout ; faux si elle n'y est plus. */
+    static boolean retirer(Map<UUID, List<Attente>> file, UUID uuid, Attente attente) {
+        boolean[] retiree = new boolean[1];
+        file.computeIfPresent(uuid, (k, commandes) -> {
+            retiree[0] = commandes.remove(attente);
+            return commandes.isEmpty() ? null : commandes;
+        });
+        return retiree[0];
     }
 
     // ---------------------------------------------------------------- messages
