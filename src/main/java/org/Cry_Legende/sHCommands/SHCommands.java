@@ -1,6 +1,5 @@
 package org.Cry_Legende.sHCommands;
 
-import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import org.Cry_Legende.sHCommands.ArgsTitre.Durees;
 import org.Cry_Legende.sHCommands.annonces.Annonces;
@@ -13,6 +12,7 @@ import org.Cry_Legende.sHCommands.toasts.Toasts;
 import org.Cry_Legende.socle.FichierConfig;
 import org.Cry_Legende.socle.NomsJeu;
 import org.Cry_Legende.socle.Socle;
+import org.Cry_Legende.socle.Variables;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -428,7 +428,7 @@ public class SHCommands extends JavaPlugin {
         if (text.indexOf('%') < 0 || Bukkit.getPluginManager().getPlugin("PlaceholderAPI") == null) {
             return text;
         }
-        return PlaceholderAPI.setPlaceholders(player, text);
+        return Variables.remplacer(player, text);
     }
 
     /** Son lu en commande : ancien nom (ENTITY_PLAYER_LEVELUP) ou clé (minecraft:entity.player.levelup) ; null si inconnu. */
