@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHCommands.file;
 
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -27,11 +28,14 @@ final class Donnees {
     }
 
     /**
-     * Lit le texte du fichier. Un UUID illisible est signalé et sauté ; une commande sans date (ancien format, simple
-     * chaîne) est datée de {@code maintenant} : le délai de purge démarre au chargement.
+     * Lit le texte du fichier. Un UUID illisible est signalé et sauté ; une commande sans date (ajoutée à la main) est datée
+     * de {@code maintenant} : le délai de purge démarre au chargement.
+     *
+     * @throws InvalidConfigurationException si le texte n'est pas du YAML valide
      */
-    static Lecture lire(String texte, long maintenant, Logger log) {
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(new java.io.StringReader(texte));
+    static Lecture lire(String texte, long maintenant, Logger log) throws InvalidConfigurationException {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.loadFromString(texte);
         Map<UUID, List<Attente>> file = new ConcurrentHashMap<>();
         int sansDate = 0;
         ConfigurationSection section = yaml.getConfigurationSection("commands");

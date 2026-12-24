@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHCommands.file;
 
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DonneesTest {
@@ -20,7 +22,7 @@ class DonneesTest {
     private static final UUID B = UUID.fromString("e3e42684-b2b0-383b-9db3-0662289db417");
 
     @Test
-    void ecritureEtRelectureIdentiques() {
+    void ecritureEtRelectureIdentiques() throws Exception {
         Map<UUID, List<Attente>> file = new ConcurrentHashMap<>();
         file.put(A, new CopyOnWriteArrayList<>(List.of(new Attente("sm A &7texte : avec deux points", 1_700_000_000_000L),
             new Attente("shcrates givekey A rare 1 physical", 1_700_000_001_000L))));
@@ -35,7 +37,7 @@ class DonneesTest {
     }
 
     @Test
-    void formatDuFichierDuServeurEstLu() {
+    void formatDuFichierDuServeurEstLu() throws Exception {
         String texte = """
             commands:
               00000000-0000-0000-0009-000002c8513e:
@@ -57,10 +59,16 @@ class DonneesTest {
     }
 
     @Test
-    void joueurSansCommandeAbsentDuFichier() {
+    void joueurSansCommandeAbsentDuFichier() throws Exception {
         Map<UUID, List<Attente>> file = new ConcurrentHashMap<>();
         file.put(A, new CopyOnWriteArrayList<>());
         assertFalse(Donnees.ecrire(file).contains(A.toString()));
         assertTrue(Donnees.lire("", 1L, LOG).file().isEmpty());
+    }
+
+    /** Un fichier abîmé n'est jamais pris pour une file vide : elle serait réécrite par-dessus. */
+    @Test
+    void fichierAbimeRefuse() {
+        assertThrows(InvalidConfigurationException.class, () -> Donnees.lire("commands:\n  x: [1\n  y: \"ouvert\n", 1L, LOG));
     }
 }
