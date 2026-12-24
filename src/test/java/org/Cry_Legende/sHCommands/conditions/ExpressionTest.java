@@ -69,4 +69,12 @@ public class ExpressionTest {
         assertFalse(new Expression("(350.0<300&350.0>100)&20.0>15.0").evaluate());
         assertTrue(new Expression("!(1.0=0)").evaluate());
     }
+
+    /** Une condition qui n'est pas une comparaison est refusée à la lecture, avec une raison lisible, jamais au moment de l'évaluer. */
+    @Test
+    public void testUnreadableConditions() {
+        for (String condition : new String[] {"", "1", "1 234<300", "(1=1))", "1=1 2", "1=", "=1", "%placeholder%<300", "1&1=1", "1=1&", "|1=1", "!", "()", "(1=1"}) {
+            assertThrows(Expression.ParseException.class, () -> new Expression(condition), condition);
+        }
+    }
 }

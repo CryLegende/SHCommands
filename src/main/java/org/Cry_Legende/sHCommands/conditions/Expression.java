@@ -100,7 +100,7 @@ class Expression {
                         symbol = Symbol.CMP_LESS_THAN;
                         break;
                     default:
-                        throw new RuntimeException("Lexer error: Got an invalid token");
+                        throw new ParseException("caractère « " + (char) token + " » inattendu, ou valeur non remplacée par un nombre");
                 }
             } catch (IOException ex) {
                 symbol = Symbol.EOF;
@@ -294,13 +294,18 @@ class Expression {
         }
 
         BooleanExpression build() {
+            boolean comparaison;
             try {
                 expression();
-                root.interpret();
-            } catch (NullPointerException ex) {
-                throw new ParseException("Failed to parse: root expression is null.");
-            } catch (Exception ex) {
-                throw new ParseException(ex.getClass().getSimpleName() + ": " + ex.getMessage());
+                comparaison = root.interpret() instanceof Boolean;
+            } catch (NullPointerException | ClassCastException ex) {
+                comparaison = false; // le membre de gauche manque, ou un nombre seul est relié par & ou |
+            }
+            if (!comparaison) {
+                throw new ParseException("deux nombres à comparer avec >, = ou < sont attendus");
+            }
+            if (symbol.getSymbol() != BooleanLexer.Symbol.EOF) {
+                throw new ParseException("une partie de trop après la condition (parenthèse, espace dans un nombre)");
             }
             return root;
         }
@@ -329,6 +334,7 @@ class Expression {
         }
 
         private void factor() {
+            root = null;
             comparison();
 
             if (symbol.getSymbol() == BooleanLexer.Symbol.NOT) {
@@ -338,40 +344,45 @@ class Expression {
                 root = not;
             } else if (symbol.getSymbol() == BooleanLexer.Symbol.LEFT) {
                 expression();
+                if (symbol.getSymbol() != BooleanLexer.Symbol.RIGHT) {
+                    throw new ParseException("une parenthèse n'est pas refermée");
+                }
                 symbol = lexer.nextToken();
+            }
+            if (root == null) {
+                throw new ParseException("il manque une comparaison");
             }
         }
 
         private void comparison() {
             constant();
 
-            if (symbol.getSymbol() == BooleanLexer.Symbol.CMP_EQUALS) {
-                CmpEquals equals = new CmpEquals();
-                equals.setLeft(root);
-                constant();
-                equals.setRight(root);
-                root = equals;
-            } else if (symbol.getSymbol() == BooleanLexer.Symbol.CMP_GREATER_THAN) {
-                CmpGreaterThan greater = new CmpGreaterThan();
-                greater.setLeft(root);
-                constant();
-                greater.setRight(root);
-                root = greater;
-            } else if (symbol.getSymbol() == BooleanLexer.Symbol.CMP_LESS_THAN) {
-                CmpLessThan less = new CmpLessThan();
-                less.setLeft(root);
-                constant();
-                less.setRight(root);
-                root = less;
+            NonTerminal comparaison = switch (symbol.getSymbol()) {
+                case CMP_EQUALS -> new CmpEquals();
+                case CMP_GREATER_THAN -> new CmpGreaterThan();
+                case CMP_LESS_THAN -> new CmpLessThan();
+                default -> null;
+            };
+            if (comparaison != null) {
+                comparaison.setLeft(root);
+                if (!constant()) {
+                    // sans cela, le membre de droite absent reprendrait celui de gauche : « 1= » serait vrai
+                    throw new ParseException("il manque un nombre après >, = ou <");
+                }
+                comparaison.setRight(root);
+                root = comparaison;
             }
         }
 
-        private void constant() {
+        /** Vrai si un nombre a été lu. */
+        private boolean constant() {
             symbol = lexer.nextToken();
-            if (symbol.getSymbol() == BooleanLexer.Symbol.NUMBER) {
-                root = new Number(symbol.getData());
-                symbol = lexer.nextToken();
+            if (symbol.getSymbol() != BooleanLexer.Symbol.NUMBER) {
+                return false;
             }
+            root = new Number(symbol.getData());
+            symbol = lexer.nextToken();
+            return true;
         }
     }
 }

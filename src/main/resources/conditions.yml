@@ -7,8 +7,8 @@
 #   /ccmd reload                                      relit ce fichier (comme /shcommands reload)
 #
 # La commande est lancée par celui qui tape /ccmd (la console, depuis une récompense). Le joueur donné doit être
-# connecté : sinon rien n'est lancé. Plusieurs commandes se suivent avec /<ticks>/ devant chacune, qui la décale de ce
-# nombre de ticks :
+# connecté : sinon rien n'est lancé. Plusieurs commandes se suivent avec /<ticks>/ devant chacune (après une espace), qui
+# la décale de ce nombre de ticks :
 #   /ccmd Cry if -perm:vip-=1 do /0/ msg Cry Bonjour /40/ msg Cry Deux secondes plus tard
 #
 # Une condition ne contient pas d'espace. Elle compare des nombres avec >, = et <, les relie avec & (et), | (ou) et ! (non),

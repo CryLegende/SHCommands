@@ -31,7 +31,8 @@ import java.util.regex.Pattern;
  */
 public final class Conditions implements TabExecutor, Listener {
 
-    private static final Pattern DECALAGE = Pattern.compile("/([0-9]+)/");
+    /** /<ticks>/ devant une commande, au début ou après une espace : une adresse ou une fraction dans un texte n'en est pas un. */
+    private static final Pattern DECALAGE = Pattern.compile("(?<!\\S)/([0-9]{1,9})/");
     private static final String DROIT = "shcommands.conditions";
     private static final String DROIT_RELOAD = "shcommands.admin.reload";
     /** Formes préfixées sous lesquelles les récompenses de vote et les files de commandes appelaient l'ancien plugin. */
@@ -195,35 +196,37 @@ public final class Conditions implements TabExecutor, Listener {
         return true;
     }
 
-    /** Lance la commande, ou chaque commande de la suite {@code /<ticks>/ commande /<ticks>/ commande}. */
-    private void lancer(CommandSender sender, String commande) {
+    /** Une commande à lancer dans {@code ticks} ticks. */
+    record Suite(long ticks, String commande) {
+    }
+
+    /** Les commandes de la suite {@code /<ticks>/ commande /<ticks>/ commande} ; ce qui n'a pas de délai devant part tout de suite. */
+    static List<Suite> suites(String commande) {
+        List<Suite> suites = new ArrayList<>();
         Matcher m = DECALAGE.matcher(commande);
-        if (!m.find()) {
-            executer(sender, commande.trim());
-            return;
+        long ticks = 0;
+        int debut = 0;
+        while (m.find()) {
+            suites.add(new Suite(ticks, commande.substring(debut, m.start()).trim()));
+            ticks = Long.parseLong(m.group(1));
+            debut = m.end();
         }
-        List<long[]> positions = new ArrayList<>();
-        do {
-            positions.add(new long[] {Long.parseLong(m.group(1)), m.end(), -1});
-            if (positions.size() > 1) {
-                positions.get(positions.size() - 2)[2] = m.start();
-            }
-        } while (m.find());
-        for (long[] p : positions) {
-            long fin = p[2] < 0 ? commande.length() : p[2];
-            String suite = commande.substring((int) p[1], (int) fin).trim();
-            if (p[0] <= 0) {
-                executer(sender, suite);
+        suites.add(new Suite(ticks, commande.substring(debut).trim()));
+        suites.removeIf(suite -> suite.commande().isEmpty());
+        return suites;
+    }
+
+    private void lancer(CommandSender sender, String commande) {
+        for (Suite suite : suites(commande)) {
+            if (suite.ticks() <= 0) {
+                executer(sender, suite.commande());
             } else {
-                Bukkit.getGlobalRegionScheduler().runDelayed(plugin, tache -> executer(sender, suite), p[0]);
+                Bukkit.getGlobalRegionScheduler().runDelayed(plugin, tache -> executer(sender, suite.commande()), suite.ticks());
             }
         }
     }
 
     private void executer(CommandSender sender, String commande) {
-        if (commande.isEmpty()) {
-            return;
-        }
         try {
             plugin.getServer().dispatchCommand(sender, commande);
         } catch (CommandException e) {
