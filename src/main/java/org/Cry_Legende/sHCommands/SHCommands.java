@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHCommands;
 
 import me.clip.placeholderapi.PlaceholderAPI;
+import net.kyori.adventure.text.Component;
 import org.Cry_Legende.sHCommands.ArgsTitre.Durees;
 import org.Cry_Legende.sHCommands.annonces.Annonces;
 import org.Cry_Legende.sHCommands.annonces.AnnoncesCommande;
@@ -29,12 +30,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.logging.Level;
+import java.util.Map;
+import java.util.function.UnaryOperator;
 
 public class SHCommands extends JavaPlugin {
 
@@ -67,13 +68,8 @@ public class SHCommands extends JavaPlugin {
     @Override
     public void onEnable() {
         Socle.demarrer(this);
-        try {
-            config = FichierConfig.charger(this, "config.yml");
-        } catch (IOException | InvalidConfigurationException e) {
-            getLogger().log(Level.SEVERE, "config.yml illisible, valeurs du jar utilisées : " + e.getMessage());
-            config = jarDefaults("config.yml");
-        }
-        messages = new Messages(this);
+        config = auDemarrage("config.yml");
+        messages = new Messages(auDemarrage("messages.yml"));
         reloadSons();
         accueil = new Accueil(this);
         rappels = new Rappels(this);
@@ -95,11 +91,10 @@ public class SHCommands extends JavaPlugin {
         tirages.enregistrer();
         fileAttente.enregistrer();
         for (String[] module : MODULES) {
-            appliquerModule(module[0], lireModule(module[1]));
+            appliquerModule(module[0], auDemarrage(module[1]));
         }
         new CommandesTitres(this, messages).register();
-        EasyGive easyGive = new EasyGive(this, messages);
-        easyGive.register();
+        getCommand("giveall").setExecutor(new GiveAll(this, messages));
         AdminCommand admin = new AdminCommand(this, messages);
         this.getCommand("shcommands").setExecutor(admin);
         this.getCommand("shcommands").setTabCompleter(admin);
@@ -121,8 +116,7 @@ public class SHCommands extends JavaPlugin {
                     sender.sendMessage(messages.get("sm-player-not-found"));
                     return true;
                 }
-                // Placeholders d'abord : ils peuvent eux-mêmes contenir des couleurs ou des retours à la ligne
-                target.sendMessage(Text.parse(placeholders(target, message), messages.raw("click-hover"), messages.raw("link-hover")));
+                target.sendMessage(Text.parse(message, texte -> placeholders(target, texte), messages.raw("click-hover"), messages.raw("link-hover")));
                 return true;
             }
         });
@@ -141,11 +135,13 @@ public class SHCommands extends JavaPlugin {
                 String message = String.join(" ", args);
                 String hover = messages.raw("click-hover");
                 String linkHover = messages.raw("link-hover");
+                // Sans placeholder, le même texte pour tous : préparé une seule fois
+                Component commun = Text.personnel(message) ? null : Text.parse(message, UnaryOperator.identity(), hover, linkHover);
                 for (Player player : Bukkit.getOnlinePlayers()) {
-                    player.sendMessage(Text.parse(placeholders(player, message), hover, linkHover));
+                    player.sendMessage(commun != null ? commun : Text.parse(message, texte -> placeholders(player, texte), hover, linkHover));
                 }
                 // Copie dans la console, comme une annonce classique
-                Bukkit.getConsoleSender().sendMessage(Text.parse(message, "", ""));
+                Bukkit.getConsoleSender().sendMessage(Text.parse(message, UnaryOperator.identity(), "", ""));
                 return true;
             }
         });
@@ -168,8 +164,8 @@ public class SHCommands extends JavaPlugin {
                 }
                 // Une catégorie de la charte (recompense, refus...) ou un son : le volume et le pitch de la commande priment
                 Sound sound;
-                float volume = 1.0f; // Paramètre par défaut pour le volume
-                float pitch = 1.0f;  // Paramètre par défaut pour le pitch
+                float volume = 1.0f;
+                float pitch = 1.0f;
                 Sons.Tone tone = sons.get(args[1]);
                 if (tone != null) {
                     sound = tone.sound();
@@ -183,18 +179,16 @@ public class SHCommands extends JavaPlugin {
                     }
                 }
 
-                if (args.length > 2) { // Argument pour le volume
-                    try {
-                        volume = Float.parseFloat(args[2]);
-                    } catch (NumberFormatException e) {
+                if (args.length > 2) {
+                    volume = nombre(args[2]);
+                    if (Float.isNaN(volume)) {
                         sender.sendMessage(messages.get("ps-invalid-volume"));
                         return true;
                     }
                 }
-                if (args.length > 3) { // Argument pour le pitch
-                    try {
-                        pitch = Float.parseFloat(args[3]);
-                    } catch (NumberFormatException e) {
+                if (args.length > 3) {
+                    pitch = nombre(args[3]);
+                    if (Float.isNaN(pitch)) {
                         sender.sendMessage(messages.get("ps-invalid-pitch"));
                         return true;
                     }
@@ -260,33 +254,59 @@ public class SHCommands extends JavaPlugin {
         }
     }
 
-    /** Textes de messages.yml. */
+    /** Un volume ou une hauteur tapés, NaN si ce n'est pas un nombre fini. */
+    private static float nombre(String texte) {
+        try {
+            float valeur = Float.parseFloat(texte);
+            return Float.isFinite(valeur) ? valeur : Float.NaN;
+        } catch (NumberFormatException e) {
+            return Float.NaN;
+        }
+    }
+
     public Conditions conditions() {
         return conditions;
     }
 
+    /** Textes de messages.yml. */
     public Messages messages() {
         return messages;
     }
 
-    /** Un fichier de module, complété par les options nouvelles du jar ; illisible : les valeurs du jar. */
-    private YamlConfiguration lireModule(String fichier) {
-        try {
-            YamlConfiguration config = FichierConfig.charger(this, fichier, contenus(fichier));
-            // Le contenu est celui du serveur : une clé qui lui manque ne reprend jamais l'exemple du jar
-            if (config.getDefaults() instanceof YamlConfiguration defauts) {
-                for (String cle : contenus(fichier)) {
-                    defauts.set(cle, null);
-                }
+    /**
+     * Un fichier du plugin, créé depuis le jar s'il manque et complété par ses options nouvelles. Le contenu est celui du
+     * serveur : une clé qui lui manque ne reprend jamais l'exemple du jar.
+     */
+    private YamlConfiguration lire(String fichier) throws IOException, InvalidConfigurationException {
+        YamlConfiguration lu = FichierConfig.charger(this, fichier, contenus(fichier));
+        return sansExemples(lu, fichier);
+    }
+
+    private static YamlConfiguration sansExemples(YamlConfiguration lu, String fichier) {
+        if (lu.getDefaults() instanceof YamlConfiguration defauts) {
+            for (String cle : contenus(fichier)) {
+                defauts.set(cle, null);
             }
-            return config;
+        }
+        return lu;
+    }
+
+    /** Un fichier lu au démarrage ; illisible : les réglages du jar, sans ses exemples d'annonces, de commandes ni de tirages. */
+    private YamlConfiguration auDemarrage(String fichier) {
+        try {
+            return lire(fichier);
         } catch (IOException | InvalidConfigurationException e) {
-            getLogger().log(Level.SEVERE, fichier + " illisible, valeurs du jar utilisées : " + e.getMessage());
-            return jarDefaults(fichier);
+            getLogger().severe(e.getMessage() + ". Réglages d'origine en attendant : corriger puis /shcommands reload.");
+            YamlConfiguration vide = new YamlConfiguration();
+            InputStream jar = getResource(fichier);
+            if (jar != null) {
+                vide.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(jar, StandardCharsets.UTF_8)));
+            }
+            return sansExemples(vide, fichier);
         }
     }
 
-    /** Sections de contenu d'un fichier de module : les exemples du jar n'y sont jamais recopiés. */
+    /** Sections de contenu d'un fichier : les exemples du jar n'y sont jamais recopiés. */
     private static String[] contenus(String fichier) {
         return switch (fichier) {
             case "annonces.yml" -> new String[] {"interval_announcement_list", "announcements", "conditions"};
@@ -309,10 +329,10 @@ public class SHCommands extends JavaPlugin {
     }
 
     /**
-     * Valide tous les fichiers {@code noms} (config.yml et messages.yml compris quand {@code tout}), puis les applique.
-     * Un fichier invalide ne change rien et la réponse donne le fichier et l'erreur.
+     * Lit tous les fichiers demandés, puis les applique. Un fichier illisible ne change rien et la réponse donne son nom,
+     * la ligne et ce qui ne va pas.
      *
-     * @param modules noms des modules à relire ; vide pour tous, avec config.yml et messages.yml
+     * @param modules noms des modules à relire, avec messages.yml ; vide pour tous, avec config.yml aussi
      */
     void rechargerFichiers(CommandSender sender, List<String> modules) {
         surGlobal(() -> rechargerFichiersGlobal(sender, modules));
@@ -327,54 +347,42 @@ public class SHCommands extends JavaPlugin {
         }
     }
 
-    private boolean rechargerFichiersGlobal(CommandSender sender, List<String> modules) {
+    private void rechargerFichiersGlobal(CommandSender sender, List<String> modules) {
         boolean tout = modules.isEmpty();
-        List<String> fichiers = new ArrayList<>(List.of("messages.yml"));
-        if (tout) {
-            fichiers.add("config.yml");
-        }
-        for (String[] module : MODULES) {
-            if (tout || modules.contains(module[0])) {
-                fichiers.add(module[1]);
+        Map<String, YamlConfiguration> lus = new LinkedHashMap<>();
+        String fichier = "messages.yml";
+        try {
+            lus.put(fichier, lire(fichier));
+            if (tout) {
+                fichier = "config.yml";
+                lus.put(fichier, lire(fichier));
             }
-        }
-        for (String nom : fichiers) {
-            File fichier = new File(getDataFolder(), nom);
-            if (!fichier.exists()) {
-                continue;
-            }
-            try {
-                new YamlConfiguration().load(fichier);
-            } catch (IOException | InvalidConfigurationException e) {
-                Throwable cause = e.getCause() != null ? e.getCause() : e;
-                String texte = String.valueOf(cause.getMessage()).replaceAll("\\s+", " ").trim();
-                if (texte.length() > 200) {
-                    texte = texte.substring(0, 200) + "...";
+            for (String[] module : MODULES) {
+                if (tout || modules.contains(module[0])) {
+                    fichier = module[1];
+                    lus.put(fichier, lire(fichier));
                 }
-                getLogger().warning("Rechargement refusé, configuration précédente gardée (" + nom + " : " + texte + ").");
-                sender.sendMessage(messages.get("admin-reload-error", "%file%", nom, "%error%", texte));
-                return false;
             }
+        } catch (IOException | InvalidConfigurationException e) {
+            // La cause dit la même chose sans le nom du fichier, que la réponse donne déjà
+            Throwable cause = e.getCause() instanceof InvalidConfigurationException ? e.getCause() : e;
+            getLogger().warning("Rechargement refusé, configuration précédente gardée (" + fichier + " : " + cause.getMessage() + ").");
+            sender.sendMessage(messages.get("admin-reload-error", "%file%", fichier, "%error%", String.valueOf(cause.getMessage())));
+            return;
         }
+        messages.appliquer(lus.get("messages.yml"));
         if (tout) {
-            try {
-                reloadConfigFile();
-            } catch (IOException | InvalidConfigurationException e) {
-                getLogger().warning("Rechargement refusé, configuration précédente gardée (config.yml : " + e.getMessage() + ").");
-                sender.sendMessage(messages.get("admin-reload-error", "%file%", "config.yml", "%error%", String.valueOf(e.getMessage())));
-                return false;
-            }
+            config = lus.get("config.yml");
             reloadSons();
             reloadAffichages();
         }
-        messages.reload();
         for (String[] module : MODULES) {
-            if (tout || modules.contains(module[0])) {
-                appliquerModule(module[0], lireModule(module[1]));
+            YamlConfiguration lu = lus.get(module[1]);
+            if (lu != null) {
+                appliquerModule(module[0], lu);
             }
         }
         sender.sendMessage(messages.get("admin-reloaded"));
-        return true;
     }
 
     /** Relit un seul module ({@code /ccmd reload}, {@code /shtoast reload}, {@code /msa reload}, {@code /rc reload}, {@code /qc reload}...). */
@@ -390,21 +398,6 @@ public class SHCommands extends JavaPlugin {
     @Override
     public FileConfiguration getConfig() {
         return config;
-    }
-
-    /** Relit config.yml, complété par les options nouvelles du jar ; l'ancien reste en place sur une erreur. */
-    void reloadConfigFile() throws IOException, InvalidConfigurationException {
-        config = FichierConfig.charger(this, "config.yml");
-    }
-
-    /** Fichier vide dont les valeurs par défaut sont celles du jar, quand le fichier du serveur est illisible. */
-    YamlConfiguration jarDefaults(String name) {
-        YamlConfiguration empty = new YamlConfiguration();
-        InputStream in = getResource(name);
-        if (in != null) {
-            empty.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)));
-        }
-        return empty;
     }
 
     /** Relit la section sons de config.yml (catégories de la charte jouées par /ps). */

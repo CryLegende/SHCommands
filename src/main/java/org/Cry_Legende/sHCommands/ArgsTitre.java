@@ -83,11 +83,6 @@ final class ArgsTitre {
         return RETOUR.matcher(texte).replaceAll(" ");
     }
 
-    /** Les vrais retours à la ligne deviennent %nl%, pour qu'une commande envoyée à un autre serveur tienne sur une ligne. */
-    static String enUneLigne(String texte) {
-        return texte.replaceAll("\r?\n", "%nl%");
-    }
-
     private static Integer entier(String texte) {
         try {
             return Math.max(0, Integer.parseInt(texte.trim()));

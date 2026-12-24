@@ -51,9 +51,9 @@ hide-players-only: "&7&l« &c&lSH &8&l» &7Commande réservée aux joueurs."
 
 # /shcommands sans argument ou avec une sous-commande inconnue. %subcommands% : sous-commandes permises.
 admin-usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/shcommands <%subcommands%>"
-# /shcommands reload. %count% : items du menu /giveall
+# /shcommands reload, et reload de chaque module
 admin-reloaded: "&7&l« &a&lSH &8&l» &7Configuration &arechargée"
-# /shcommands reload refusé : %file% = fichier invalide, %error% = cause. La configuration précédente reste en place.
+# Rechargement refusé : %file% = fichier illisible, %error% = ce qui ne va pas, avec la ligne.
 admin-reload-error: "&7&l« &c&lSH &8&l» &7Rechargement &crefusé &7(%file% : %error%). La configuration précédente reste en place."
 
 # /giveall

@@ -102,10 +102,4 @@ class ArgsTitreTest {
         assertEquals("A B C D", ArgsTitre.uneLigne("A\\nB%nl%C\nD"));
         assertEquals("sans retour", ArgsTitre.uneLigne("sans retour"));
     }
-
-    @Test
-    void uneCommandeRelayeeTientSurUneLigne() {
-        assertEquals("A%nl%B", ArgsTitre.enUneLigne("A\nB"));
-        assertEquals("A%nl%B", ArgsTitre.enUneLigne("A\r\nB"));
-    }
 }

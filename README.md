@@ -6,7 +6,7 @@
 
 *Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons (/ps), commande lancée pour tous (/giveall), masquer les joueurs (/hide), commandes à condition (/ccmd), toasts (/shtoast), annonces automatiques (/msa), commandes personnalisées, tirages au sort de commandes (/rc) et commandes en attente des joueurs hors ligne (/qc).*
 
-<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale%20%C2%B7%20Lobby-3aa655?style=for-the-badge" alt="SkyHand Opale · Lobby">
+<img src="https://img.shields.io/badge/Paper-26.4-f2a900?style=for-the-badge" alt="Paper 26.4"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale%20%C2%B7%20Lobby-3aa655?style=for-the-badge" alt="SkyHand Opale · Lobby">
 
 </div>
 
@@ -44,7 +44,7 @@ La section `rappels` envoie, toutes les `intervalle` secondes, la ligne suivante
 
 ### Commandes à condition (`conditions.yml`)
 
-`/ccmd <joueur> if|unless <condition> do <commande>` lance la commande seulement si la condition est vraie (`unless` : si elle est fausse). Une condition ne contient pas d'espace : elle compare des nombres avec `>`, `=` et `<`, les relie avec `&`, `|` et `!`, et se groupe avec des parenthèses. Les valeurs écrites entre tirets sont remplacées par un nombre : `-ping-`, `-tps-`, `-time_online-`, `-uptime-`, `-player_count-`, `-perm:<permission>-`, `-perm_count:<permission>-`, `-chance:<pourcentage>%-` et `-cooldown:<clé>-` (le temps écoulé depuis `/ccmd cooldown <clé>`). Plusieurs commandes se suivent avec `/<ticks>/` devant chacune pour les décaler. La commande est lancée par celui qui tape `/ccmd` (la console, depuis une récompense).
+`/ccmd <joueur> if|unless <condition> do <commande>` lance la commande seulement si la condition est vraie (`unless` : si elle est fausse). Une condition ne contient pas d'espace : elle compare des nombres avec `>`, `=` et `<`, les relie avec `&`, `|` et `!`, et se groupe avec des parenthèses. Les valeurs écrites entre tirets sont remplacées par un nombre : `-ping-`, `-tps-`, `-time_online-`, `-uptime-`, `-player_count-`, `-perm:<permission>-`, `-perm_count:<permission>-`, `-chance:<pourcentage>%-` et `-cooldown:<clé>-` (le temps écoulé depuis `/ccmd cooldown <clé>`). Plusieurs commandes se suivent avec `/<ticks>/` devant chacune (après une espace) pour les décaler. Une condition incomplète (`5=`, un placeholder qui rend un texte vide) est refusée, jamais prise pour vraie. La commande est lancée par celui qui tape `/ccmd` (la console, depuis une récompense).
 
 ```
 /ccmd Cry if -perm:vip-=0 do give Cry diamond 1
@@ -57,7 +57,7 @@ La section `rappels` envoie, toutes les `intervalle` secondes, la ligne suivante
 
 ### Annonces automatiques (`annonces.yml`)
 
-Du texte MiniMessage (les codes `&` sont admis) envoyé à tous les joueurs à intervalle régulier, avec un son et les placeholders de PlaceholderAPI évalués pour chaque joueur. La rotation est la liste `interval_announcement_list` ; aucune annonce n'est envoyée à un serveur vide. `/shmessageannouncer start|stop|reload|list|announce|send` pilote le tout, depuis le jeu comme depuis la console. Les clés du fichier gardent leur nom : les fiches d'évènement posent et retirent des annonces par leur chemin.
+Du texte MiniMessage (les codes `&` sont admis) envoyé à tous les joueurs à intervalle régulier, avec un son et les placeholders de PlaceholderAPI évalués pour chaque joueur. La rotation est la liste `interval_announcement_list` ; aucune annonce n'est envoyée à un serveur vide. `/shmessageannouncer start|stop|reload|list|announce|send` pilote le tout, depuis le jeu comme depuis la console. Les clés du fichier gardent leur nom : les fiches d'évènement posent et retirent des annonces par leur chemin. La valeur d'un placeholder n'apporte que des couleurs : un pseudo ou un nom d'île ne peut pas rendre l'annonce cliquable (même règle pour `[/commande]` et `[adresse.fr]` dans `/sm` et `/sbc`).
 
 Une annonce peut avoir une **condition d'envoi** (section `conditions`, même écriture que `/ccmd`) : elle ne part alors qu'aux joueurs pour qui la condition est vraie, évaluée pour chacun à chaque envoi. Exemple : `300votes: "%shvotesreward_votes_monthly%<300 & -perm:group.vip+-=0"` ne parle du grade VIP+ qu'aux joueurs sous 300 votes ce mois-ci qui ne l'ont pas déjà. Une condition illisible n'envoie l'annonce à personne et le dit une fois en console ; `/msa send` ne regarde pas la condition. Dans `-perm:<permission>-`, une permission peut contenir un `+` (`group.vip+`).
 
@@ -82,7 +82,7 @@ listes:
 
 ### Commandes en attente (`file-attente.yml`)
 
-`/qc queue <joueur> <commande...>` exécute la commande tout de suite si le joueur est en ligne, sinon la garde dans `donnees/file-attente.yml` : elle part de la console `execution-delay-ticks` ticks après sa prochaine connexion (`%player%` et `%uuid%` y sont remplacés). Les commandes qui attendent depuis plus de `purge-after-days` jours sont supprimées, au démarrage, toutes les heures et à `/qc reload`. `/qc list [joueur]` montre le total et les files les plus longues, ou les commandes d'un joueur ; `/qc clear <joueur>` les retire. Les joueurs sont reconnus par leur UUID hors ligne ; un pseudo que le serveur n'a pas en mémoire est vérifié hors du fil principal (déjà venu, ou refusé avec un message), et les demandes sont traitées dans l'ordre où elles arrivent. Le fichier est réécrit hors du fil principal, par regroupement des demandes proches.
+`/qc queue <joueur> <commande...>` exécute la commande tout de suite si le joueur est en ligne, sinon la garde dans `donnees/file-attente.yml` : elle part de la console `execution-delay-ticks` ticks après sa prochaine connexion (`%player%` et `%uuid%` y sont remplacés). Les commandes qui attendent depuis plus de `purge-after-days` jours sont supprimées, au démarrage, toutes les heures et à `/qc reload`. `/qc list [joueur]` montre le total et les files les plus longues, ou les commandes d'un joueur ; `/qc clear <joueur>` les retire. Les joueurs Java sont reconnus par leur UUID hors ligne, les joueurs Bedrock par celui de Floodgate (dans le cache des pseudos du serveur, un mois après leur dernière connexion) ; un pseudo que le serveur n'a pas en mémoire est vérifié hors du fil principal (déjà venu, ou refusé avec un message), et les demandes sont traitées dans l'ordre où elles arrivent. Une commande qu'aucun plugin ne connaît (plugin arrêté) est signalée dans la console et reste en file pour la connexion suivante. Le fichier est réécrit hors du fil principal, par regroupement des demandes proches ; s'il est illisible au démarrage, il est mis de côté dans `donnees/` au lieu d'être écrasé.
 
 ## Dépendances
 

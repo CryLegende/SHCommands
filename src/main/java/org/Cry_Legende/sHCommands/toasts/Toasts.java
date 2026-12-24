@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHCommands.toasts;
 
 import org.Cry_Legende.sHCommands.SHCommands;
+import org.Cry_Legende.socle.NomsJeu;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
@@ -76,7 +77,7 @@ public final class Toasts implements TabExecutor {
             return true;
         }
 
-        Material materiau = Material.getMaterial(args[0].toUpperCase(Locale.ROOT));
+        Material materiau = NomsJeu.materiau(args[0], null, null);
         if (materiau == null || !materiau.isItem()) {
             sender.sendMessage(plugin.messages().get("toast.invalid-item", "%item%", args[0]));
             return true;

@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.logging.Level;
 
 /**
  * /st et /sa pour un joueur, /sbt et /sba pour tous les joueurs de ce serveur.
@@ -65,17 +64,14 @@ final class CommandesTitres implements TabExecutor {
             sender.sendMessage(messages.get("st-usage"));
             return;
         }
-        String pseudo = args[options.suite()];
-        String texte = texte(args, options.suite() + 1);
-        Player cible = Bukkit.getPlayerExact(pseudo);
-        if (cible != null) {
-            Parties parties = ArgsTitre.parties(texte);
-            Affichage.titre(plugin, cible, parties.titre(), parties.sousTitre(), options.durees(), 0);
-        } else {
+        Player cible = Bukkit.getPlayerExact(args[options.suite()]);
+        if (cible == null) {
             sender.sendMessage(messages.get("st-player-not-found"));
             return;
         }
-        confirmer(sender, "st-sent", "%player%", cible != null ? cible.getName() : pseudo);
+        Parties parties = ArgsTitre.parties(texte(args, options.suite() + 1));
+        Affichage.titre(plugin, cible, parties.titre(), parties.sousTitre(), options.durees(), 0);
+        confirmer(sender, "st-sent", "%player%", cible.getName());
     }
 
     /** /sbt [options] titre[\n sous-titre] : les joueurs de ce serveur seulement. */
@@ -101,16 +97,13 @@ final class CommandesTitres implements TabExecutor {
             sender.sendMessage(messages.get("sa-usage"));
             return;
         }
-        String pseudo = args[debut];
-        String texte = texte(args, debut + 1);
-        Player cible = Bukkit.getPlayerExact(pseudo);
-        if (cible != null) {
-            Affichage.barre(plugin, cible, texte, 0);
-        } else {
+        Player cible = Bukkit.getPlayerExact(args[debut]);
+        if (cible == null) {
             sender.sendMessage(messages.get("sa-player-not-found"));
             return;
         }
-        confirmer(sender, "sa-sent", "%player%", cible != null ? cible.getName() : pseudo);
+        Affichage.barre(plugin, cible, texte(args, debut + 1), 0);
+        confirmer(sender, "sa-sent", "%player%", cible.getName());
     }
 
     /** /sba [options] texte : les joueurs de ce serveur seulement. */

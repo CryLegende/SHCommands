@@ -1,52 +1,31 @@
 package org.Cry_Legende.sHCommands;
 
-import org.Cry_Legende.socle.FichierConfig;
-import org.bukkit.ChatColor;
+import org.Cry_Legende.socle.Couleurs;
 import org.bukkit.command.CommandSender;
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
-
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.logging.Level;
 
 /** Textes de messages.yml, codes couleur en &. Une clé absente du fichier retombe sur celui du jar. */
 public final class Messages {
 
-    private final SHCommands plugin;
-    private FileConfiguration file;
-    private FileConfiguration defaults;
+    private volatile YamlConfiguration file;
 
-    Messages(SHCommands plugin) {
-        this.plugin = plugin;
-        reload();
+    Messages(YamlConfiguration file) {
+        this.file = file;
     }
 
-    /** Relit messages.yml, complété par les textes nouveaux du jar. Illisible : les textes du jar. */
-    void reload() {
-        try {
-            file = FichierConfig.charger(plugin, "messages.yml");
-        } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().log(Level.SEVERE, "messages.yml illisible, textes du jar utilisés : " + e.getMessage());
-            file = new YamlConfiguration();
-        }
-        defaults = YamlConfiguration.loadConfiguration(
-            new InputStreamReader(plugin.getResource("messages.yml"), StandardCharsets.UTF_8));
+    /** Remplace tous les textes d'un coup (rechargement). */
+    void appliquer(YamlConfiguration file) {
+        this.file = file;
     }
 
     public String get(String key) {
-        return ChatColor.translateAlternateColorCodes('&', raw(key));
+        return Couleurs.codes(raw(key));
     }
 
-    /** Texte tel qu'écrit dans le fichier, codes & non convertis. */
+    /** Texte tel qu'écrit dans le fichier, codes & non convertis ; la clé si aucun texte n'existe. */
     public String raw(String key) {
         String raw = file.getString(key);
-        if (raw == null) {
-            raw = defaults.getString(key, key);
-        }
-        return raw;
+        return raw != null ? raw : key;
     }
 
     /**

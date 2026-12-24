@@ -3,7 +3,8 @@
 # Commandes :
 #   /sm <joueur> <message>                   Envoie un message à un joueur. Codes & et &#rrggbb, \n ou %nl% pour un
 #                                            retour à la ligne, [/commande] et [adresse.fr] deviennent cliquables,
-#                                            placeholders PlaceholderAPI résolus pour le joueur.
+#                                            placeholders PlaceholderAPI résolus pour le joueur. Seuls les crochets
+#                                            du message tapé sont cliquables, pas ceux de la valeur d'un placeholder.
 #   /sbc <message>                           Même chose pour tous les joueurs connectés (placeholders de chacun), avec
 #                                            une copie dans la console.
 #   /st [options] <joueur> <titre>[\n<sous-titre>]
@@ -117,8 +118,11 @@ rappels:
   actif: false
   # Secondes entre deux lignes.
   intervalle: 300
-  # Exemple : lignes: ["&7Le vote rapporte des récompenses, tapez &e/vote", "&7Bonne partie sur &fSkyHand"]
-  lignes: []
+  # Exemple :
+  #   lignes:
+  #     - "&7Le vote rapporte des récompenses, tapez &e/vote"
+  #     - "&7Bonne partie sur &fSkyHand"
+  lignes:
 
 # Masquer les autres joueurs : /hide cache à celui qui le tape tous les joueurs de ce serveur, les arrivants compris,
 # et les lui montre de nouveau quand il le retape. Son choix est gardé sur lui d'une connexion à l'autre. Se relit avec

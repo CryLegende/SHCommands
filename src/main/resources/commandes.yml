@@ -32,8 +32,8 @@ commands-list:
       # true : la commande est proposée dans l'auto-complétion. false : elle fonctionne mais n'est pas proposée ;
       # un clic (run_command) qui la lance demande alors une confirmation aux clients 1.21.6 et plus.
       register: true
-      # Autres noms de la commande.
-      aliases: []
+      # Autres noms de la commande, un par ligne (- latence).
+      aliases:
       # true : chaque exécution est notée dans la console.
       debug: false
     message:

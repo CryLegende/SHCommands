@@ -31,4 +31,4 @@
 #           - "give {joueur} emerald 2"
 #           - "say {joueur} a gagné deux émeraudes"
 
-listes: {}
+listes:
