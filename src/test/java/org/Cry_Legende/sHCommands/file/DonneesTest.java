@@ -58,6 +58,17 @@ class DonneesTest {
         assertEquals(new Attente("sm B salut", 42L), l.file().get(B).get(0));
     }
 
+    /** Chaque texte se relit exactement comme il a été mis en file. */
+    @Test
+    void textesDifficiles() throws Exception {
+        List<String> textes = List.of("sm A l'île d'un \"ami\" : 100 % # pas un commentaire", "  espaces autour  ", "", "- tiret", "{accolade: [1, 2",
+            "§aCouleur &7et 🎁 ⛁ é", "deux\nlignes\r\net une\ttabulation", "barre \\\\n tapée et \\ seule", "\u2028séparateur\u0085\u0007", "null", "1.0", "yes", "@a *", "\uFEFFmarque");
+        List<Attente> attentes = new CopyOnWriteArrayList<>();
+        textes.forEach(t -> attentes.add(new Attente(t, 7L)));
+        Map<UUID, List<Attente>> file = new ConcurrentHashMap<>(Map.of(A, attentes));
+        assertEquals(List.copyOf(attentes), List.copyOf(Donnees.lire(Donnees.ecrire(file), 1L, LOG).file().get(A)));
+    }
+
     @Test
     void joueurSansCommandeAbsentDuFichier() throws Exception {
         Map<UUID, List<Attente>> file = new ConcurrentHashMap<>();

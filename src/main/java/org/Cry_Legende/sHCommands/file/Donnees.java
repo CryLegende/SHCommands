@@ -2,11 +2,8 @@ package org.Cry_Legende.sHCommands.file;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -77,24 +74,50 @@ final class Donnees {
         return new Lecture(file, sansDate);
     }
 
-    /** Le texte du fichier pour cette file (les joueurs sans commande n'y figurent pas). */
+    /**
+     * Le texte du fichier pour cette file (les joueurs sans commande n'y figurent pas). Écrit à la main, au format que lit
+     * {@link #lire} : la file entière se réécrit à chaque récompense d'un joueur absent, et passer 20 000 commandes par la
+     * configuration de Bukkit prend plus de dix fois plus de temps.
+     */
     static String ecrire(Map<UUID, List<Attente>> file) {
-        FileConfiguration yaml = new YamlConfiguration();
-        ConfigurationSection section = yaml.createSection("commands");
-        for (Map.Entry<UUID, List<Attente>> entree : file.entrySet()) {
-            List<Attente> commandes = List.copyOf(entree.getValue());
-            if (commandes.isEmpty()) {
-                continue;
-            }
-            List<Map<String, Object>> liste = new ArrayList<>(commandes.size());
+        StringBuilder yaml = new StringBuilder("commands:\n");
+        file.forEach((uuid, commandes) -> {
+            boolean premiere = true;
             for (Attente a : commandes) {
-                Map<String, Object> champs = new LinkedHashMap<>();
-                champs.put("command", a.command());
-                champs.put("queued-at", a.queuedAt());
-                liste.add(champs);
+                if (premiere) {
+                    yaml.append("  ").append(uuid).append(":\n");
+                    premiere = false;
+                }
+                yaml.append("  - command: ");
+                texte(yaml, a.command());
+                yaml.append("\n    queued-at: ").append(a.queuedAt()).append('\n');
             }
-            section.set(entree.getKey().toString(), liste);
+        });
+        return yaml.toString();
+    }
+
+    /** Un texte entre apostrophes ; entre guillemets, avec ses codes, s'il contient un caractère que YAML lirait autrement. */
+    private static void texte(StringBuilder yaml, String texte) {
+        if (texte.chars().allMatch(Donnees::ordinaire)) {
+            yaml.append('\'').append(texte.replace("'", "''")).append('\'');
+            return;
         }
-        return yaml.saveToString();
+        yaml.append('"');
+        for (int i = 0; i < texte.length(); i++) {
+            char c = texte.charAt(i);
+            if (c == '"' || c == '\\') {
+                yaml.append('\\').append(c);
+            } else if (ordinaire(c)) {
+                yaml.append(c);
+            } else {
+                yaml.append(String.format("\\u%04x", (int) c));
+            }
+        }
+        yaml.append('"');
+    }
+
+    /** Ni retour à la ligne, ni caractère de contrôle, ni caractère que YAML refuse. */
+    private static boolean ordinaire(int c) {
+        return c >= ' ' && c <= '~' || c >= 0xA0 && c <= 0xFFFD && c != 0x2028 && c != 0x2029 && c != 0xFEFF;
     }
 }
