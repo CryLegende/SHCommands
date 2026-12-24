@@ -143,7 +143,7 @@ public final class FileAttente implements TabExecutor, Listener {
         try {
             Files.move(fichier.toPath(), ecarte.toPath());
             plugin.getLogger().severe("File d'attente : donnees/" + fichier.getName() + " est illisible, la file repart vide. Ses commandes sont dans donnees/"
-                + ecarte.getName() + " : corriger ce fichier, puis le remettre à la place de l'autre serveur éteint. " + erreur.getMessage());
+                + ecarte.getName() + " : corriger ce fichier, puis le remettre à la place de l'autre, serveur éteint. " + erreur.getMessage());
         } catch (IOException e) {
             plugin.getLogger().severe("File d'attente : donnees/" + fichier.getName() + " est illisible et n'a pas pu être écarté (" + e.getMessage() + ").");
         }
