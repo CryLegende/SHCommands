@@ -9,6 +9,9 @@ import org.Cry_Legende.sHCommands.conditions.Conditions;
 import org.Cry_Legende.sHCommands.file.FileAttente;
 import org.Cry_Legende.sHCommands.tirages.Tirages;
 import org.Cry_Legende.sHCommands.toasts.Toasts;
+import org.Cry_Legende.socle.FichierConfig;
+import org.Cry_Legende.socle.NomsJeu;
+import org.Cry_Legende.socle.Socle;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -63,6 +66,7 @@ public class SHCommands extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        Socle.demarrer(this);
         try {
             config = FichierConfig.charger(this, "config.yml");
         } catch (IOException | InvalidConfigurationException e) {

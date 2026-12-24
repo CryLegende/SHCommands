@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHCommands;
 
+import org.Cry_Legende.socle.NomsJeu;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.command.Command;

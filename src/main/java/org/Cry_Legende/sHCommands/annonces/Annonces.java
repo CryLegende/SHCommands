@@ -5,7 +5,7 @@ import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import org.Cry_Legende.sHCommands.NomsJeu;
+import org.Cry_Legende.socle.NomsJeu;
 import org.Cry_Legende.sHCommands.SHCommands;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;

@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHCommands;
 
+import org.Cry_Legende.socle.FichierConfig;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.InvalidConfigurationException;
