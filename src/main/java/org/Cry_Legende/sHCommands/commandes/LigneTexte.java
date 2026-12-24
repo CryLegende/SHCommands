@@ -20,10 +20,6 @@ import java.util.logging.Logger;
  */
 final class LigneTexte {
 
-    /**
-     * Remplace le % pendant la lecture du JSON : Adventure refuse une URL comme
-     * https://skyhand.fr/joueur/%player_name% (« %pl » n'est pas un code d'URL valide) avant même qu'elle soit remplie.
-     */
     /** Codes & et &#RRGGBB, ainsi que le §x§R§R§G§G§B§B que renvoient certains placeholders. */
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.builder()
         .character('&')
@@ -32,6 +28,10 @@ final class LigneTexte {
         .useUnusualXRepeatedCharacterHexFormat()
         .build();
 
+    /**
+     * Remplace le % pendant la lecture du JSON : Adventure refuse une URL comme
+     * https://skyhand.fr/joueur/%player_name% (« %pl » n'est pas un code d'URL valide) avant même qu'elle soit remplie.
+     */
     private static final char PERCENT_STAND_IN = (char) 0xFF05;
 
     private final String text;

@@ -43,9 +43,7 @@ class AnnonceLigneTest {
         for (String raw : LIGNES) {
             Annonce.Ligne line = Annonce.Ligne.lire(MM, raw);
             Component attendu = ancien(raw, papi);
-            Component obtenu = line.dynamique()
-                ? MM.deserialize(CodesCouleur.enBalises(papi.apply(line.modele())))
-                : line.fixe();
+            Component obtenu = line.dynamique() ? MM.deserialize(line.evaluer(MM, papi)) : line.fixe();
             assertEquals(envoye(attendu), envoye(obtenu), raw);
         }
     }
@@ -65,5 +63,20 @@ class AnnonceLigneTest {
         assertTrue(line.dynamique());
         assertNull(line.texte());
         assertTrue(line.modele().contains("%shvotesreward_top_daily_name_1%"));
+    }
+
+    @Test
+    void laValeurDUnPlaceholderNApporteQueDesCouleurs() {
+        Annonce.Ligne line = Annonce.Ligne.lire(MM, "<yellow>Meilleur votant : %top_nom%, 50 % de ses votes");
+        Component c = MM.deserialize(line.evaluer(MM, t -> t.replace("%top_nom%", "§cRouge<click:run_command:'/pay Voleur 1000'>ici")));
+        assertFalse(envoye(c).contains("click_event") || envoye(c).contains("clickEvent"), envoye(c));
+        assertTrue(envoye(c).contains("\"red\""), envoye(c));
+        assertTrue(envoye(c).contains("50 % de ses votes"), envoye(c));
+    }
+
+    @Test
+    void unPlaceholderInconnuResteTelQuel() {
+        Annonce.Ligne line = Annonce.Ligne.lire(MM, "Bonus : %inconnu_x%");
+        assertEquals("Bonus : %inconnu_x%", line.evaluer(MM, UnaryOperator.identity()));
     }
 }

@@ -257,7 +257,7 @@ public final class Annonces {
                 resultat.add(ligne.fixe());
                 continue;
             }
-            String texte = CodesCouleur.enBalises(SHCommands.placeholders(parseur, ligne.modele()));
+            String texte = ligne.evaluer(miniMessage, t -> SHCommands.placeholders(parseur, t));
             resultat.add(evalues.computeIfAbsent(texte, miniMessage::deserialize));
         }
         return resultat;

@@ -46,11 +46,13 @@ interval_announcement_list:
 # avec > = <, reliés par & (et), | (ou), ! (non) et des parenthèses, valeurs -perm:<permission>- (1 ou 0), -ping-…
 # Une condition illisible n'envoie l'annonce à personne et le dit une fois en console. /msa send ne la regarde pas.
 # Exemple : n'envoyer « 300votes » qu'aux joueurs sous 300 votes ce mois-ci qui n'ont pas le grade VIP+ ou plus :
-#   300votes: "%shvotesreward_votes_monthly%<300 & -perm:group.vip+-=0"
-conditions: {}
+#   conditions:
+#     300votes: "%shvotesreward_votes_monthly%<300 & -perm:group.vip+-=0"
+conditions:
 
 # Définition des annonces. Chaque ligne est du MiniMessage (couleurs, clics, info-bulles) ; <br> saute une ligne à
-# l'intérieur d'une même annonce.
+# l'intérieur d'une même annonce. La valeur d'un placeholder n'apporte que des couleurs (codes &) : ses balises
+# MiniMessage s'affichent telles quelles.
 announcements:
   vote:
   - '<hover:show_text:"<#40E0D0>Cliquez pour voter ! <gray>(Merci ❤)"><click:open_url:''https://example.com/vote''>

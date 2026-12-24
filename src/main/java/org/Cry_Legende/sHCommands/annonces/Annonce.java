@@ -4,6 +4,9 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 
 import java.util.List;
+import java.util.function.UnaryOperator;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Une annonce : ses lignes, préparées une fois au chargement de annonces.yml. */
 record Annonce(String id, List<Ligne> lignes) {
@@ -19,6 +22,9 @@ record Annonce(String id, List<Ligne> lignes) {
      */
     record Ligne(String modele, String texte, Component fixe) {
 
+        /** %identifiant_paramètres%, comme PlaceholderAPI les reconnaît : « 50 % de 100 % » n'en est pas un. */
+        private static final Pattern PLACEHOLDER = Pattern.compile("%[^%\\s_]+_[^%]*%");
+
         /** Prépare une ligne : codes &amp; en balises, ligne relue sous sa forme canonique, composant tout de suite sans placeholder. */
         static Ligne lire(MiniMessage miniMessage, String brute) {
             String modele = miniMessage.serialize(miniMessage.deserialize(CodesCouleur.enBalises(brute)));
@@ -32,6 +38,19 @@ record Annonce(String id, List<Ligne> lignes) {
         /** Vrai si la ligne doit être évaluée pour chaque joueur. */
         boolean dynamique() {
             return fixe == null;
+        }
+
+        /**
+         * Texte MiniMessage d'une ligne à placeholders pour un joueur. La valeur d'un placeholder n'apporte que des couleurs
+         * (codes &amp; ou §) : ses balises s'affichent telles quelles, un pseudo ou un nom d'île ne rend rien cliquable.
+         *
+         * @param placeholders remplace les placeholders d'un texte
+         */
+        String evaluer(MiniMessage miniMessage, UnaryOperator<String> placeholders) {
+            return CodesCouleur.enBalises(PLACEHOLDER.matcher(modele).replaceAll(m -> {
+                String valeur = placeholders.apply(m.group());
+                return Matcher.quoteReplacement(valeur.equals(m.group()) ? valeur : miniMessage.escapeTags(valeur.replace('§', '&')));
+            }));
         }
     }
 }
