@@ -11,6 +11,7 @@ import java.util.logging.Logger;
  * Une commande de commands-list, lue une fois par chargement.
  *
  * @param permission null quand tout le monde peut l'utiliser
+ * @param targetLines texte affiché quand un autre joueur est visé, vide = le même que pour soi
  */
 record SpecCommande(String name,
                    String permission,
@@ -18,7 +19,13 @@ record SpecCommande(String name,
                    boolean register,
                    List<String> aliases,
                    boolean debug,
-                   List<LigneTexte> lines) {
+                   List<LigneTexte> lines,
+                   List<LigneTexte> targetLines) {
+
+    /** Le texte à envoyer, selon que l'exécutant regarde un autre joueur ou lui-même. */
+    List<LigneTexte> lines(boolean autre) {
+        return autre && !targetLines.isEmpty() ? targetLines : lines;
+    }
 
     /** Lit une commande, ou renvoie null (avec un avertissement) quand son nom est inutilisable. */
     static SpecCommande parse(String key, ConfigurationSection section, Logger logger) {
@@ -43,11 +50,7 @@ record SpecCommande(String name,
             }
         }
 
-        List<String> raw = section.isString("message") ? List.of(section.getString("message")) : section.getStringList("message");
-        List<LigneTexte> lines = new ArrayList<>(raw.size());
-        for (String line : raw) {
-            lines.add(LigneTexte.parse(line, logger, "commandes.yml : commands-list." + key + ".message"));
-        }
+        List<LigneTexte> lines = lignes(key, section, "message", logger);
         if (lines.isEmpty()) {
             logger.warning("commandes.yml : commands-list." + key + " : aucune ligne dans message, la commande n'affichera rien.");
         }
@@ -58,7 +61,17 @@ record SpecCommande(String name,
             section.getBoolean("settings.register", true),
             List.copyOf(aliases),
             section.getBoolean("settings.debug", false),
-            List.copyOf(lines));
+            List.copyOf(lines),
+            List.copyOf(lignes(key, section, "message-target", logger)));
+    }
+
+    private static List<LigneTexte> lignes(String key, ConfigurationSection section, String option, Logger logger) {
+        List<String> raw = section.isString(option) ? List.of(section.getString(option)) : section.getStringList(option);
+        List<LigneTexte> lines = new ArrayList<>(raw.size());
+        for (String line : raw) {
+            lines.add(LigneTexte.parse(line, logger, "commandes.yml : commands-list." + key + "." + option));
+        }
+        return lines;
     }
 
     private static boolean validName(String name) {

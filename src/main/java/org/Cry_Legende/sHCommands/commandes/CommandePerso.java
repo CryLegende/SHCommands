@@ -4,7 +4,9 @@ import org.Cry_Legende.sHCommands.SHCommands;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.PluginIdentifiableCommand;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -12,8 +14,12 @@ import java.util.List;
 import java.util.function.UnaryOperator;
 import java.util.logging.Level;
 
-/** Une commande de commands-list : envoie son texte avec les placeholders du joueur visé. */
-final class CommandePerso extends Command {
+/**
+ * Une commande de commands-list : envoie son texte avec les placeholders du joueur visé.
+ * Elle dit à quel plugin elle appartient : sans cela, Essentials ne la voit pas comme le remplaçant d'une commande de ses
+ * disabled-commands, et rend le nom (/ping) à celle du serveur juste après le démarrage.
+ */
+final class CommandePerso extends Command implements PluginIdentifiableCommand {
 
     private final SHCommands plugin;
     private final SpecCommande spec;
@@ -25,6 +31,11 @@ final class CommandePerso extends Command {
         // Bukkit retire de cette liste les alias déjà pris, elle doit donc être modifiable
         setAliases(new ArrayList<>(spec.aliases()));
         setPermission(spec.permission());
+    }
+
+    @Override
+    public @NotNull Plugin getPlugin() {
+        return plugin;
     }
 
     SpecCommande spec() {
@@ -52,7 +63,7 @@ final class CommandePerso extends Command {
         }
 
         UnaryOperator<String> remplacer = texte -> texte.indexOf('%') < 0 ? texte : SHCommands.placeholders(cible, texte);
-        for (LigneTexte ligne : spec.lines()) {
+        for (LigneTexte ligne : spec.lines(cible != sender)) {
             try {
                 sender.sendMessage(ligne.render(remplacer));
             } catch (RuntimeException e) {

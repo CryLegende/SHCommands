@@ -38,6 +38,9 @@ commands-list:
       debug: false
     message:
       - "&7&l« &6&lSH &8&l» &fPong ! Votre ping est de &e%player_ping% ms&f."
+    # Texte affiché à la place de message quand un autre joueur est visé (/ping <joueur>). Facultatif.
+    message-target:
+      - "&7&l« &6&lSH &8&l» &fLe ping de &e%player_name% &fest de &e%player_ping% ms&f."
 
   site:
     settings:
