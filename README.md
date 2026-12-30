@@ -32,7 +32,7 @@ Les textes prennent les codes `&` et `&#rrggbb`, rien n'y est cliquable. Les pla
 
 ### Titre et barre d'accueil
 
-La section `accueil` de `config.yml` montre un titre (avec sous-titre) et une barre d'action à chaque joueur qui se connecte, au bout de `delai` ticks. Un joueur parti avant ne reçoit rien. Un joueur qui n'est jamais venu sur ce serveur reçoit les textes de `premiere-connexion` à la place, sauf s'ils sont vides.
+La section `accueil` de `config.yml` montre un titre (avec sous-titre) et une barre d'action à chaque joueur qui se connecte, au bout de `delai` ticks. Un joueur parti avant ne reçoit rien. Celui qui était là quand le serveur a redémarré ne les revoit pas en revenant (`apres-redemarrage`). Un joueur qui n'est jamais venu sur ce serveur reçoit les textes de `premiere-connexion` à la place, sauf s'ils sont vides.
 
 ### Rappels
 
