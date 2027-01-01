@@ -5,6 +5,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.title.Title;
 import org.Cry_Legende.sHCommands.ArgsTitre.Durees;
+import org.Cry_Legende.socle.Variables;
 import org.bukkit.entity.Player;
 
 import java.time.Duration;
@@ -41,7 +42,7 @@ final class Affichage {
     /** Montre une barre d'action au joueur, {@code delai} ticks plus tard (0 : au prochain tick). Rien si elle est vide. */
     static void barre(SHCommands plugin, Player joueur, String texte, long delai) {
         chez(plugin, joueur, delai, () -> {
-            Component barre = Text.simple(ArgsTitre.uneLigne(SHCommands.placeholders(joueur, texte)));
+            Component barre = Text.simple(ArgsTitre.uneLigne(Variables.afficher(joueur, texte)));
             if (!vide(barre)) {
                 joueur.sendActionBar(barre);
             }
@@ -52,7 +53,7 @@ final class Affichage {
         if (brut == null || brut.isEmpty()) {
             return Component.empty();
         }
-        return Text.simple(SHCommands.placeholders(joueur, brut));
+        return Text.simple(Variables.afficher(joueur, brut));
     }
 
     /** Vrai quand le texte affiché ne contient que des espaces, ou rien, une fois les codes couleur retirés. */

@@ -57,40 +57,42 @@ final class LigneTexte {
         return new LigneTexte(raw, null);
     }
 
-    /** expand remplace les placeholders d'une chaîne (texte, valeur d'un clic, texte d'une info-bulle). */
-    Component render(UnaryOperator<String> expand) {
+    /**
+     * @param shown remplace les placeholders de ce qui se lit (texte, info-bulle)
+     * @param typed remplace ceux d'un clic (commande, adresse)
+     */
+    Component render(UnaryOperator<String> shown, UnaryOperator<String> typed) {
         if (json == null) {
-            return LEGACY.deserialize(ampersands(expand.apply(text)));
+            return LEGACY.deserialize(ampersands(shown.apply(text)));
         }
-        return render(json, expand);
+        return restore(json, text -> shown.apply(text.replace(PERCENT_STAND_IN, '%')), text -> typed.apply(text.replace(PERCENT_STAND_IN, '%')));
     }
 
-    private static Component render(Component component, UnaryOperator<String> rawExpand) {
-        UnaryOperator<String> expand = text -> rawExpand.apply(text.replace(PERCENT_STAND_IN, '%'));
-        Style style = restyle(component.style(), expand);
+    private static Component restore(Component component, UnaryOperator<String> expand, UnaryOperator<String> typed) {
+        Style style = restyle(component.style(), expand, typed);
         List<Component> children = new ArrayList<>(component.children().size() + 1);
         if (component instanceof TextComponent textComponent) {
             children.add(LEGACY.deserialize(ampersands(expand.apply(textComponent.content()))));
             for (Component child : component.children()) {
-                children.add(render(child, expand));
+                children.add(restore(child, expand, typed));
             }
             return Component.text("", style).children(children);
         }
         for (Component child : component.children()) {
-            children.add(render(child, expand));
+            children.add(restore(child, expand, typed));
         }
         return component.style(style).children(children);
     }
 
-    private static Style restyle(Style style, UnaryOperator<String> expand) {
+    private static Style restyle(Style style, UnaryOperator<String> expand, UnaryOperator<String> typed) {
         Style.Builder builder = style.toBuilder();
         ClickEvent click = style.clickEvent();
         if (click != null && click.payload() instanceof ClickEvent.Payload.Text payload) {
-            builder.clickEvent(ClickEvent.clickEvent(click.action(), ClickEvent.Payload.string(expand.apply(payload.value()))));
+            builder.clickEvent(ClickEvent.clickEvent(click.action(), ClickEvent.Payload.string(typed.apply(payload.value()))));
         }
         HoverEvent<?> hover = style.hoverEvent();
         if (hover != null && hover.action() == HoverEvent.Action.SHOW_TEXT && hover.value() instanceof Component value) {
-            builder.hoverEvent(HoverEvent.showText(render(value, expand)));
+            builder.hoverEvent(HoverEvent.showText(restore(value, expand, typed)));
         }
         return builder.build();
     }

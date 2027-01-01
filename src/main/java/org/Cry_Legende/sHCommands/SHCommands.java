@@ -147,7 +147,7 @@ public class SHCommands extends JavaPlugin {
                     sender.sendMessage(messages.get("sm-player-not-found"));
                     return true;
                 }
-                target.sendMessage(Text.parse(message, texte -> placeholders(target, texte), messages.raw("click-hover"), messages.raw("link-hover")));
+                target.sendMessage(message(target, message, messages.raw("click-hover"), messages.raw("link-hover")));
                 return true;
             }
         });
@@ -167,12 +167,12 @@ public class SHCommands extends JavaPlugin {
                 String hover = messages.raw("click-hover");
                 String linkHover = messages.raw("link-hover");
                 // Sans placeholder, le même texte pour tous : préparé une seule fois
-                Component commun = Text.personnel(message) ? null : Text.parse(message, UnaryOperator.identity(), hover, linkHover);
+                Component commun = Text.personnel(message) ? null : Text.parse(message, UnaryOperator.identity(), UnaryOperator.identity(), hover, linkHover);
                 for (Player player : Bukkit.getOnlinePlayers()) {
-                    player.sendMessage(commun != null ? commun : Text.parse(message, texte -> placeholders(player, texte), hover, linkHover));
+                    player.sendMessage(commun != null ? commun : message(player, message, hover, linkHover));
                 }
                 // Copie dans la console, comme une annonce classique
-                Bukkit.getConsoleSender().sendMessage(Text.parse(message, UnaryOperator.identity(), "", ""));
+                Bukkit.getConsoleSender().sendMessage(Text.parse(message, UnaryOperator.identity(), UnaryOperator.identity(), "", ""));
                 return true;
             }
         });
@@ -536,12 +536,20 @@ public class SHCommands extends JavaPlugin {
         return dureesTitres;
     }
 
-    /** Placeholders PlaceholderAPI du joueur, si le plugin est là. À appeler sur le fil du joueur. */
+    /** Message de /sm ou /sbc pour ce joueur. */
+    private static Component message(Player player, String text, String hover, String linkHover) {
+        return Text.parse(text, t -> org.Cry_Legende.socle.Variables.afficher(player, t), t -> placeholders(player, t), hover, linkHover);
+    }
+
+    /**
+     * Placeholders PlaceholderAPI du joueur, si le plugin est là. À appeler sur le fil du joueur. Pour une condition, un clic ou une
+     * valeur à lire, où un placeholder sans valeur reste tel quel : un texte à montrer passe par {@code Variables.afficher} du socle.
+     */
     public static String placeholders(Player player, String text) {
         if (text.indexOf('%') < 0 || Bukkit.getPluginManager().getPlugin("PlaceholderAPI") == null) {
             return text;
         }
-        return org.Cry_Legende.socle.Variables.remplacer(player, text);
+        return org.Cry_Legende.socle.Variables.lire(player, text);
     }
 
     /** Son lu en commande : ancien nom (ENTITY_PLAYER_LEVELUP) ou clé (minecraft:entity.player.levelup) ; null si inconnu. */

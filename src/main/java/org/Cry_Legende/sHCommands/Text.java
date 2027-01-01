@@ -42,18 +42,19 @@ final class Text {
      * Seuls les crochets du message tapé deviennent cliquables : la valeur d'un placeholder (un pseudo, un nom d'île) ne
      * peut pas y ajouter une commande ni une adresse.
      *
-     * @param text         message tel que tapé
-     * @param placeholders remplace les placeholders d'un texte
-     * @param hover        texte affiché au survol d'une commande cliquable (%command% : la commande), vide pour aucun
-     * @param linkHover    texte affiché au survol d'une adresse cliquable (%url% : l'adresse), vide pour aucun
+     * @param text      message tel que tapé
+     * @param shown     remplace les placeholders de ce qui se lit
+     * @param typed     remplace ceux d'un clic, la commande lancée ou l'adresse ouverte
+     * @param hover     texte affiché au survol d'une commande cliquable (%command% : la commande), vide pour aucun
+     * @param linkHover texte affiché au survol d'une adresse cliquable (%url% : l'adresse), vide pour aucun
      */
-    static Component parse(String text, UnaryOperator<String> placeholders, String hover, String linkHover) {
+    static Component parse(String text, UnaryOperator<String> shown, UnaryOperator<String> typed, String hover, String linkHover) {
         List<String> cliquables = new ArrayList<>();
         String modele = CLIQUABLE.matcher(text).replaceAll(m -> {
             cliquables.add(m.group(1));
             return Matcher.quoteReplacement("\uE000" + (cliquables.size() - 1) + "\uE001");
         });
-        Component component = LEGACY.deserialize(placeholders.apply(modele).replace("\\n", "\n").replace("%nl%", "\n").replace('§', '&'));
+        Component component = LEGACY.deserialize(shown.apply(modele).replace("\\n", "\n").replace("%nl%", "\n").replace('§', '&'));
         if (cliquables.isEmpty()) {
             return component;
         }
@@ -64,13 +65,19 @@ final class Text {
                 if (numero >= cliquables.size()) {
                     return Component.empty(); // place imitée par la valeur d'un placeholder
                 }
-                Component vu = simple("[" + placeholders.apply(cliquables.get(numero)) + "]");
-                String cible = TEXTE_SEUL.serialize(vu);
-                cible = cible.substring(1, cible.length() - 1).trim();
+                String ecrit = cliquables.get(numero);
+                Component vu = simple(shown.apply("[" + ecrit + "]"));
+                String cible = TEXTE_SEUL.serialize(simple(typed.apply(ecrit))).trim();
                 boolean commande = cible.startsWith("/");
-                builder.content("").append(vu)
-                    .clickEvent(commande ? ClickEvent.runCommand(cible) : ClickEvent.openUrl(url(cible)));
-                String survol = commande ? hover.replace("%command%", cible) : linkHover.replace("%url%", cible);
+                builder.content("").append(vu);
+                try {
+                    builder.clickEvent(commande ? ClickEvent.runCommand(cible) : ClickEvent.openUrl(url(cible)));
+                } catch (IllegalArgumentException e) {
+                    return builder; // un placeholder sans valeur n'a pas sa place dans une adresse : elle se lit sans s'ouvrir
+                }
+                String lu = TEXTE_SEUL.serialize(vu);
+                lu = lu.substring(1, lu.length() - 1).trim();
+                String survol = commande ? hover.replace("%command%", lu) : linkHover.replace("%url%", lu);
                 if (!survol.isEmpty()) {
                     builder.hoverEvent(HoverEvent.showText(LEGACY.deserialize(survol)));
                 }

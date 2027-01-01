@@ -3,6 +3,7 @@ package org.Cry_Legende.sHCommands;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.Cry_Legende.sHCommands.ArgsTitre.Durees;
 import org.Cry_Legende.socle.Couleurs;
+import org.Cry_Legende.socle.Variables;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -82,7 +83,7 @@ final class Accueil implements Listener {
     /** Envoie le message d'accueil : codes &, {PLAYER}, placeholders, adresses cliquables. */
     private void envoyer(Player joueur, List<String> lignes) {
         for (String ligne : lignes) {
-            String texte = SHCommands.placeholders(joueur, ligne.replace("{PLAYER}", joueur.getName()));
+            String texte = Variables.afficher(joueur, ligne.replace("{PLAYER}", joueur.getName()));
             joueur.sendMessage(LECTEUR.deserialize(Couleurs.codes(texte)));
         }
     }

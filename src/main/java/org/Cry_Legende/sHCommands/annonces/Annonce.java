@@ -2,6 +2,7 @@ package org.Cry_Legende.sHCommands.annonces;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.Cry_Legende.socle.Variables;
 
 import java.util.List;
 import java.util.function.UnaryOperator;
@@ -42,15 +43,25 @@ record Annonce(String id, List<Ligne> lignes) {
 
         /**
          * Texte MiniMessage d'une ligne à placeholders pour un joueur. La valeur d'un placeholder n'apporte que des couleurs
-         * (codes &amp; ou §) : ses balises s'affichent telles quelles, un pseudo ou un nom d'île ne rend rien cliquable.
+         * (codes &amp; ou §) : ses balises s'affichent telles quelles, un pseudo ou un nom d'île ne rend rien cliquable. Un
+         * placeholder sans valeur s'affiche « invalide », sauf dans une commande à cliquer.
          *
          * @param placeholders remplace les placeholders d'un texte
          */
         String evaluer(MiniMessage miniMessage, UnaryOperator<String> placeholders) {
-            return CodesCouleur.enBalises(PLACEHOLDER.matcher(modele).replaceAll(m -> {
+            StringBuilder texte = new StringBuilder();
+            Matcher m = PLACEHOLDER.matcher(modele);
+            while (m.find()) {
                 String valeur = placeholders.apply(m.group());
-                return Matcher.quoteReplacement(valeur.equals(m.group()) ? valeur : miniMessage.escapeTags(valeur.replace('§', '&')));
-            }));
+                m.appendReplacement(texte, "");
+                if (valeur.equals(m.group())) {
+                    Variables.invalide(texte, valeur);
+                } else {
+                    texte.append(miniMessage.escapeTags(valeur.replace('§', '&')));
+                }
+            }
+            // « invalide » s'écrit avec des § quand aucune couleur ne vient avant lui, et MiniMessage refuse ce signe
+            return CodesCouleur.enBalises(m.appendTail(texte).toString().replace('§', '&'));
         }
     }
 }

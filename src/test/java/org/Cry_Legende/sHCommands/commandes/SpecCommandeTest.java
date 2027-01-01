@@ -23,7 +23,7 @@ class SpecCommandeTest {
     }
 
     private static String premiere(List<LigneTexte> lignes) {
-        return PlainTextComponentSerializer.plainText().serialize(lignes.getFirst().render(t -> t));
+        return PlainTextComponentSerializer.plainText().serialize(lignes.getFirst().render(t -> t, t -> t));
     }
 
     @Test

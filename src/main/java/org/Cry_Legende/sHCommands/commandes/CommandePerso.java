@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHCommands.commandes;
 
 import org.Cry_Legende.sHCommands.SHCommands;
+import org.Cry_Legende.socle.Variables;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -11,7 +12,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.UnaryOperator;
 import java.util.logging.Level;
 
 /**
@@ -62,10 +62,9 @@ final class CommandePerso extends Command implements PluginIdentifiableCommand {
             plugin.getLogger().info("[Debug] /" + label + " : placeholders de " + cible.getName());
         }
 
-        UnaryOperator<String> remplacer = texte -> texte.indexOf('%') < 0 ? texte : SHCommands.placeholders(cible, texte);
         for (LigneTexte ligne : spec.lines(cible != sender)) {
             try {
-                sender.sendMessage(ligne.render(remplacer));
+                sender.sendMessage(ligne.render(texte -> Variables.afficher(cible, texte), texte -> SHCommands.placeholders(cible, texte)));
             } catch (RuntimeException e) {
                 plugin.getLogger().log(Level.WARNING, "/" + label + " : ligne ignorée (" + e + ")");
             }

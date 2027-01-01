@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TextTest {
 
     private static Component lire(String texte, UnaryOperator<String> placeholders) {
-        return Text.parse(texte, placeholders, "&7Clic : %command%", "&7Ouvrir : %url%");
+        return Text.parse(texte, placeholders, placeholders, "&7Clic : %command%", "&7Ouvrir : %url%");
     }
 
     private static String json(Component texte) {
@@ -58,6 +58,19 @@ class TextTest {
         Component c = lire("[/is &evisit]", UnaryOperator.identity());
         assertEquals("[/is visit]", texte(c));
         assertTrue(json(c).contains("\"/is visit\""), json(c));
+    }
+
+    /** « invalide » se lit, mais ne se lance pas : un joueur pourrait s'appeler ainsi. */
+    @Test
+    void unPlaceholderSansValeurNeVaPasDansLeClic() {
+        UnaryOperator<String> lu = t -> t.replace("%ile_x%", "&cinvalide&r");
+        Component c = Text.parse("&7Voir [/is visit %ile_x%]", lu, UnaryOperator.identity(), "&7Clic : %command%", "");
+        assertEquals("Voir [/is visit invalide]", texte(c));
+        assertTrue(json(c).contains("\"/is visit %ile_x%\""), json(c));
+        assertTrue(json(c).contains("Clic : /is visit invalide"), json(c));
+        Component d = Text.parse("&7Voir [skyhand.fr/joueur/%ile_x%]", lu, UnaryOperator.identity(), "", "&7Ouvrir : %url%");
+        assertEquals("Voir [skyhand.fr/joueur/invalide]", texte(d));
+        assertFalse(json(d).contains("click") || json(d).contains("hover"), json(d));
     }
 
     @Test
