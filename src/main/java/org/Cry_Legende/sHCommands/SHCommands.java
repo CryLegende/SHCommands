@@ -5,6 +5,27 @@ import org.Cry_Legende.sHCommands.ArgsTitre.Durees;
 import org.Cry_Legende.sHCommands.annonces.Annonces;
 import org.Cry_Legende.sHCommands.annonces.AnnoncesCommande;
 import org.Cry_Legende.sHCommands.commandes.Commandes;
+import org.Cry_Legende.sHCommands.commun.Objets;
+import org.Cry_Legende.sHCommands.equipe.Coffres;
+import org.Cry_Legende.sHCommands.equipe.Donner;
+import org.Cry_Legende.sHCommands.equipe.ModeDeJeu;
+import org.Cry_Legende.sHCommands.equipe.Temps;
+import org.Cry_Legende.sHCommands.equipe.Vu;
+import org.Cry_Legende.sHCommands.jeu.Combat;
+import org.Cry_Legende.sHCommands.jeu.Menu;
+import org.Cry_Legende.sHCommands.jeu.Panneaux;
+import org.Cry_Legende.sHCommands.jeu.ServeurPlein;
+import org.Cry_Legende.sHCommands.joueurs.Chapeau;
+import org.Cry_Legende.sHCommands.joueurs.Condenser;
+import org.Cry_Legende.sHCommands.joueurs.Etablis;
+import org.Cry_Legende.sHCommands.joueurs.Personnel;
+import org.Cry_Legende.sHCommands.joueurs.Reparation;
+import org.Cry_Legende.sHCommands.joueurs.Soins;
+import org.Cry_Legende.sHCommands.joueurs.Vitesse;
+import org.Cry_Legende.sHCommands.kits.KitAdmin;
+import org.Cry_Legende.sHCommands.kits.KitCommande;
+import org.Cry_Legende.sHCommands.kits.Kits;
+import org.Cry_Legende.sHCommands.kits.Variables;
 import org.Cry_Legende.sHCommands.conditions.Conditions;
 import org.Cry_Legende.sHCommands.file.FileAttente;
 import org.Cry_Legende.sHCommands.tirages.Tirages;
@@ -12,7 +33,6 @@ import org.Cry_Legende.sHCommands.toasts.Toasts;
 import org.Cry_Legende.socle.FichierConfig;
 import org.Cry_Legende.socle.NomsJeu;
 import org.Cry_Legende.socle.Socle;
-import org.Cry_Legende.socle.Variables;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -55,9 +75,18 @@ public class SHCommands extends JavaPlugin {
     private Commandes commandes;
     private Tirages tirages;
     private FileAttente fileAttente;
+    /** Réglages de pratiques.yml : soins, vitesse, réparation, objets. */
+    private volatile YamlConfiguration pratiques = new YamlConfiguration();
+    private final Objets objets = new Objets();
+    private Kits kits;
+    private KitAdmin kitAdmin;
+    private Coffres coffres;
+    private Variables variablesDesKits;
 
     /** Fichiers des modules, un par module : nom du module et fichier du dossier du plugin. */
     private static final List<String[]> MODULES = List.of(
+        new String[] {"pratiques", "pratiques.yml"},
+        new String[] {"kits", "kits.yml"},
         new String[] {"conditions", "conditions.yml"},
         new String[] {"toasts", "toasts.yml"},
         new String[] {"annonces", "annonces.yml"},
@@ -90,9 +119,11 @@ public class SHCommands extends JavaPlugin {
         commandes.enregistrer();
         tirages.enregistrer();
         fileAttente.enregistrer();
+        enregistrerLesCommandesPratiques();
         for (String[] module : MODULES) {
             appliquerModule(module[0], auDemarrage(module[1]));
         }
+        kits.charger();
         new CommandesTitres(this, messages).register();
         getCommand("giveall").setExecutor(new GiveAll(this, messages));
         AdminCommand admin = new AdminCommand(this, messages);
@@ -235,8 +266,60 @@ public class SHCommands extends JavaPlugin {
         });
     }
 
+    /** Les commandes du quotidien, celles de l'équipe, les kits et ce qui les entoure en jeu. */
+    private void enregistrerLesCommandesPratiques() {
+        var evenements = getServer().getPluginManager();
+        new Etablis(this).brancher("craft", "anvil", "stonecutter", "grindstone", "trash");
+        new Soins(this).brancher("heal", "feed", "ext");
+        new Reparation(this).brancher("repair");
+        Condenser condenser = new Condenser(this);
+        condenser.brancher("condense");
+        evenements.registerEvents(condenser, this);
+        Vitesse vitesse = new Vitesse(this);
+        vitesse.brancher("speed");
+        evenements.registerEvents(vitesse, this);
+        Chapeau chapeau = new Chapeau(this);
+        chapeau.brancher("hat");
+        evenements.registerEvents(chapeau, this);
+        new Personnel(this).brancher("ptime", "pweather");
+        coffres = new Coffres(this);
+        coffres.brancher("enderchest", "invsee");
+        evenements.registerEvents(coffres, this);
+        new ModeDeJeu(this).brancher("gamemode");
+        new Donner(this).brancher("item", "give");
+        new Vu(this).brancher("seen");
+        new Temps(this).brancher("time");
+        kits = new Kits(this);
+        kitAdmin = new KitAdmin(this, kits);
+        new KitCommande(this, kits).brancher("kit");
+        if (evenements.getPlugin("PlaceholderAPI") != null) {
+            variablesDesKits = new Variables(this, kits);
+            variablesDesKits.register();
+        }
+        evenements.registerEvents(new ServeurPlein(this), this);
+        evenements.registerEvents(new Panneaux(), this);
+        evenements.registerEvents(new Combat(this), this);
+        evenements.registerEvents(new Menu(this, droitsDuMenu()), this);
+    }
+
+    private static Map<String, String> droitsDuMenu() {
+        Map<String, String> droits = new LinkedHashMap<>();
+        for (String nom : List.of("craft", "anvil", "stonecutter", "grindstone", "trash", "heal", "feed", "ext",
+            "repair", "condense", "speed", "hat", "ptime", "pweather", "enderchest", "invsee", "gamemode", "item",
+            "give", "seen", "time", "kit")) {
+            droits.put(nom, "shcommands." + nom);
+        }
+        return droits;
+    }
+
     @Override
     public void onDisable() {
+        if (coffres != null) {
+            coffres.arreter();
+        }
+        if (variablesDesKits != null) {
+            variablesDesKits.unregister();
+        }
         if (rappels != null) {
             rappels.arreter();
         }
@@ -261,6 +344,29 @@ public class SHCommands extends JavaPlugin {
             return Float.isFinite(valeur) ? valeur : Float.NaN;
         } catch (NumberFormatException e) {
             return Float.NaN;
+        }
+    }
+
+    /** Réglages de pratiques.yml. */
+    public YamlConfiguration pratiques() {
+        return pratiques;
+    }
+
+    /** Les noms d'objets tapés dans /give, /item et /condense. */
+    public Objets objets() {
+        return objets;
+    }
+
+    KitAdmin kitAdmin() {
+        return kitAdmin;
+    }
+
+    /** Lance la tâche sur le fil qui tient le joueur : tout de suite s'il est déjà là. */
+    public void surJoueur(Player joueur, Runnable tache) {
+        if (Bukkit.isOwnedByCurrentRegion(joueur)) {
+            tache.run();
+        } else {
+            joueur.getScheduler().execute(this, tache, null, 1L);
         }
     }
 
@@ -312,12 +418,19 @@ public class SHCommands extends JavaPlugin {
             case "annonces.yml" -> new String[] {"interval_announcement_list", "announcements", "conditions"};
             case "tirages.yml" -> new String[] {"listes"};
             case "commandes.yml" -> new String[] {"commands-list"};
+            case "pratiques.yml" -> new String[] {"alias-objets"};
+            case "kits.yml" -> new String[] {"kits"};
             default -> new String[0];
         };
     }
 
     private void appliquerModule(String module, YamlConfiguration config) {
         switch (module) {
+            case "pratiques" -> {
+                pratiques = config;
+                objets.recharger(config.getConfigurationSection("alias-objets"), getLogger());
+            }
+            case "kits" -> kits.recharger(config);
             case "conditions" -> conditions.recharger(config);
             case "toasts" -> toasts.recharger(config);
             case "annonces" -> annonces.recharger(config);
@@ -428,7 +541,7 @@ public class SHCommands extends JavaPlugin {
         if (text.indexOf('%') < 0 || Bukkit.getPluginManager().getPlugin("PlaceholderAPI") == null) {
             return text;
         }
-        return Variables.remplacer(player, text);
+        return org.Cry_Legende.socle.Variables.remplacer(player, text);
     }
 
     /** Son lu en commande : ancien nom (ENTITY_PLAYER_LEVELUP) ou clé (minecraft:entity.player.levelup) ; null si inconnu. */

@@ -4,7 +4,7 @@
 
 # SHCommands
 
-*Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons (/ps), commande lancée pour tous (/giveall), masquer les joueurs (/hide), commandes à condition (/ccmd), toasts (/shtoast), annonces automatiques (/msa), commandes personnalisées, tirages au sort de commandes (/rc) et commandes en attente des joueurs hors ligne (/qc).*
+*Commandes du quotidien (/ec, /craft, /heal, /repair, /condense…), kits, commandes d'équipe, messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons (/ps), commande lancée pour tous (/giveall), masquer les joueurs (/hide), commandes à condition (/ccmd), toasts (/shtoast), annonces automatiques (/msa), commandes personnalisées, tirages au sort de commandes (/rc) et commandes en attente des joueurs hors ligne (/qc).*
 
 <img src="https://img.shields.io/badge/Paper-26.4-f2a900?style=for-the-badge" alt="Paper 26.4"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale%20%C2%B7%20Lobby-3aa655?style=for-the-badge" alt="SkyHand Opale · Lobby">
 
@@ -14,11 +14,31 @@
 
 ## Présentation
 
-Commandes utilitaires : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons (/ps), commande lancée pour tous (/giveall), masquer les joueurs (/hide), commandes à condition (/ccmd), toasts (/shtoast), annonces automatiques (/msa), commandes personnalisées, tirages au sort de commandes (/rc) et commandes en attente des joueurs hors ligne (/qc).
+Les commandes du quotidien des joueurs et de l'équipe, les kits, le message d'accueil du chat, et des outils pour les menus et les récompenses : messages colorés (/sm, /sbc), titres et barres d'action (/st, /sbt, /sa, /sba) avec titre d'accueil et rappels, sons (/ps), commande lancée pour tous (/giveall), masquer les joueurs (/hide), commandes à condition (/ccmd), toasts (/shtoast), annonces automatiques (/msa), commandes personnalisées, tirages au sort de commandes (/rc) et commandes en attente des joueurs hors ligne (/qc).
 
 `/sm` envoie un message coloré à un joueur, `/sbc` le même à tout le serveur, `/st` et `/sbt` un titre avec son sous-titre, `/sa` et `/sba` un texte en barre d'action, `/ps` lui joue un son ou une catégorie de la palette de sons, `/giveall` lance une commande pour tous les joueurs connectés, `/hide` masque les autres joueurs à celui qui le tape (et les lui montre de nouveau quand il le retape ; son choix suit le joueur d'une connexion à l'autre). Le plugin peut aussi montrer un titre et une barre d'action à chaque joueur qui se connecte, et faire défiler des lignes en barre d'action à intervalle régulier. Six modules ont chacun leur fichier : `/ccmd` lance une commande seulement si une condition est vraie, `/shtoast` envoie une notification de type progrès, `/shmessageannouncer` (alias `/msa`) diffuse des annonces automatiques, `/shcustomscommands` gère des commandes qui affichent un texte, `/rc` tire au sort un lot de commandes dans une liste, `/shqueuecommands` (alias `/qc`) garde les commandes destinées aux joueurs hors ligne.
 
 Utilisé sur : **Opale · Lobby**.
+
+### Commandes du quotidien (`pratiques.yml`)
+
+`/ec` (`/enderchest`), `/craft`, `/anvil`, `/stonecutter`, `/grindstone`, `/trash` (`/disposal`), `/condense` (un objet, `hand`, `inventory` ou rien), `/feed` et `/heal` (un délai commun), `/repair` (`hand` ou `all`), `/speed`, `/hat`, `/ptime`, `/pweather`, `/ext`. Chacune a son droit `shcommands.<commande>` ; `.others` pour agir sur un autre joueur. Un mot d'argument mal tapé est compris quand une seule réponse est proche. `pratiques.yml` règle le délai des soins, la vitesse maximale, la réparation des objets enchantés, le chapeau au clic, l'attente sans combat à la connexion et des noms courts d'objets.
+
+### Commandes d'équipe
+
+`/invsee <joueur>` et `/ec <joueur>` : avec les droits d'inventaire de SHMod, ils ouvrent sa vue ; sinon une copie en lecture seule, où rien ne se déplace. `/gamemode` et ses formes (`gmc`, `gms`, `gmsp`, `sp`…), `/give` et `/item` (`/i`), `/seen`, `/time` (`/day`, `/night`), `/shcommands kick <joueur> <message>` pour les menus, `/broadcast` et `/bc` (les mêmes que `/sbc`).
+
+### Kits (`kits.yml`)
+
+`/kit` liste les kits du joueur, ceux en attente barrés avec le temps restant ; `/kit <nom>` en prend un, `/kit <nom> <joueur>` le donne (`shcommands.kit.others`, console et menus : sans droit ni délai). Un kit demande `shcommands.kits.<nom>`. Son contenu est une liste de lignes : un objet écrit comme dans `/give`, une commande de console (`/… {player}`), ou `@…`, un objet exact enregistré en jeu. Inventaire plein : ce qui ne tient pas est mis de côté pour le joueur, rien ne tombe au sol pour les autres. Le délai court de la prise et suit le joueur.
+
+En jeu (`shcommands.admin.kits`), sous `/shcommands kit` : `save <nom> [délai]` (son inventaire devient le contenu), `delay <nom> <durée>` (`7j`, `12h`, `1j12h`, `90`, `0`, `once`), `command add <nom> <commande>`, `command clear <nom>`, `delete <nom>`, `show <nom>`, `reset <nom> <joueur>`, `give <nom> <joueur>`.
+
+Placeholders : `%shcommands_kit_dispo_<nom>%` (`yes` ou `no`) et `%shcommands_kit_temps_<nom>%` (le temps qui reste, vide s'il est libre).
+
+### Accueil du chat, panneaux, serveur plein
+
+La section `accueil.message` de `config.yml` envoie le fichier `motd.txt` à la connexion (droit `shcommands.motd`, donné à tous), sauf au joueur qui revient d'un redémarrage. Les codes `&` sur les panneaux demandent `shcommands.signs.color`, `.format`, `.magic` ou `.rgb`. `shcommands.joinfullserver` laisse entrer quand le serveur est plein. Personne ne peut frapper un joueur pendant les 5 secondes qui suivent sa connexion. `shcommands.keepinv` et `shcommands.keepxp` gardent l'inventaire ou les niveaux à la mort.
 
 ### Titres et barres d'action
 
@@ -86,14 +106,36 @@ listes:
 
 ## Dépendances
 
-- Optionnelles : `PlaceholderAPI` (placeholders dans les textes), `packetevents` (toasts)
+- Optionnelles : `PlaceholderAPI` (placeholders dans les textes et ceux des kits), `packetevents` (toasts), `LuckPerms` (serveur plein et `/seen` d'un absent), `SHMod` (`/invsee` et `/ec` d'un autre avec le droit de modifier)
 
 ## Commandes
 
 | Commande | Alias | Description | Permission |
 |---|---|---|---|
-| `/sm <joueur> <message>` | — | Envoie un message coloré à un joueur (codes `&` et `&#rrggbb`, `\n` ou `%nl%` pour un retour à la ligne, `[/commande]` et `[adresse.fr]` cliquables) | `shcommands.use` |
-| `/sbc <message>` | — | Même message pour tous les joueurs connectés, avec une copie dans la console | `shcommands.broadcast` |
+| `/enderchest [joueur]` | `/ec`, `/echest`, `/eec` | Son coffre de l'End, ou celui d'un autre | `shcommands.enderchest`, `.others` |
+| `/craft`, `/anvil`, `/stonecutter`, `/grindstone` | `/workbench` | Ouvre l'établi demandé | `shcommands.<commande>` |
+| `/trash` | `/disposal` | Une poubelle | `shcommands.trash` |
+| `/condense [objet\|hand\|inventory\|all]` | `/compact`, `/blocks`, `/toblocks` | Compacte les objets en blocs (SHTweaks ajoute `allpages`) | `shcommands.condense` |
+| `/feed [joueur]`, `/heal [joueur]` | `/eat`, `/efeed` | Rassasie, soigne | `shcommands.feed`, `shcommands.heal`, `.others` |
+| `/repair [hand\|all]` | `/fix` | Répare | `shcommands.repair`, `.all` |
+| `/speed [fly\|walk] <1-10> [joueur]` | `/flyspeed`, `/walkspeed` | Vitesse de vol ou de marche | `shcommands.speed`, `.fly`, `.walk` |
+| `/hat [remove]` | — | Porte l'objet en main sur la tête | `shcommands.hat` |
+| `/ptime`, `/pweather` | — | L'heure et la météo que voit un joueur | `shcommands.ptime`, `shcommands.pweather` |
+| `/ext [joueur]` | `/eext` | Éteint le feu | `shcommands.ext`, `.others` |
+| `/kit [nom] [joueur]` | `/kits`, `/ekit`, `/ekits` | Liste, prend ou donne un kit | `shcommands.kit`, `shcommands.kits.<nom>` |
+| `/invsee <joueur>` | — | L'inventaire d'un joueur | `shcommands.invsee` |
+| `/gamemode <mode> [joueur]` | `/gm`, `/gmc`, `/gms`, `/gmsp`, `/sp` | Mode de jeu | `shcommands.gamemode`, `.<mode>`, `.others` |
+| `/give <joueur> <objet> [n]`, `/item <objet> [n]` | `/i` | Donne un objet | `shcommands.give`, `shcommands.item` |
+| `/seen <joueur>` | — | En ligne ou parti depuis quand | `shcommands.seen` |
+| `/time [set\|add] <heure> [monde]` | `/day`, `/night` | Heure des mondes | `shcommands.time`, `shcommands.time.set` |
+| `/shcommands kit …` | — | Crée et modifie les kits | `shcommands.admin.kits` |
+| `/shcommands kick <joueur> <message>` | — | Expulse avec un message | `shcommands.kick` |
+| `/sm <joueur> <message>` | — | Envoie un message coloré à un joueur (codes `&` et `&#rrggbb`, `\n` ou `%nl%` pour un retour à la ligne, `[/commande]` et `[adresse.fr]` cliquables) | `shcommands.<commande>` | Les commandes du quotidien et d'équipe : voir le tableau des commandes et `plugin.yml` | `op` |
+| `shcommands.kits.<nom>` | Prendre ce kit | personne |
+| `shcommands.motd` | Recevoir le message d'accueil | tous |
+| `shcommands.keepinv`, `.keepxp` | Garder inventaire ou niveaux à la mort | personne |
+| `shcommands.use` |
+| `/sbc <message>` | `/broadcast`, `/bc` | Même message pour tous les joueurs connectés, avec une copie dans la console | `shcommands.broadcast` |
 | `/st [options] <joueur> <titre>[\n<sous-titre>]` | — | Envoie un titre et un sous-titre à un joueur (options `-fadein=`, `-stay=`, `-fadeout=` en ticks) | `shcommands.use` |
 | `/sbt [options] <titre>[\n<sous-titre>]` | — | Même titre pour tous les joueurs de ce serveur | `shcommands.broadcast` |
 | `/sa <joueur> <texte>` | — | Envoie un texte en barre d'action à un joueur | `shcommands.use` |
@@ -156,7 +198,11 @@ plugins/SHCommands/
 ├── <a href="src/main/resources/commandes.yml">commandes.yml</a>
 ├── <a href="src/main/resources/tirages.yml">tirages.yml</a>
 ├── <a href="src/main/resources/file-attente.yml">file-attente.yml</a>
-└── donnees/file-attente.yml
+├── <a href="src/main/resources/pratiques.yml">pratiques.yml</a>
+├── <a href="src/main/resources/kits.yml">kits.yml</a>
+├── motd.txt
+├── donnees/file-attente.yml
+└── donnees/kits-repris.yml
 </pre>
 
 | Section de `config.yml` | Rôle |
@@ -168,7 +214,7 @@ plugins/SHCommands/
 | `visibilite` | `/hide` : `actif` (éteint par défaut), `cecite` (ticks), `son-masque`, `son-affiche` |
 | `sons` | Palette de sons jouée par `/ps <joueur> <catégorie>` |
 
-`titres`, `accueil`, `rappels`, `visibilite` et `sons` se relisent avec `/shcommands reload`, comme les six fichiers de module : chacun a `actif` pour allumer ou éteindre son module sur un serveur.
+`titres`, `accueil`, `rappels`, `visibilite` et `sons` se relisent avec `/shcommands reload`, comme les fichiers de module : chacun des six modules d'outils a `actif` pour l'allumer ou l'éteindre sur un serveur.
 
 | Fichier | Contenu |
 |---|---|
@@ -177,6 +223,8 @@ plugins/SHCommands/
 | `annonces.yml` | `actif`, `announcer_enabled`, `announcer_random`, `announce_interval`, `sound`, `interval_announcement_list`, `conditions`, `announcements` |
 | `commandes.yml` | `actif`, `commands-list` (par commande : `settings` et `message`) |
 | `tirages.yml` | `listes` (par liste : des lots avec `poids` et `commandes`) |
+| `pratiques.yml` | `soins`, `vitesse`, `reparation`, `chapeau`, `combat`, `objets`, `alias-objets` |
+| `kits.yml` | `kits` (par kit : `delai`, `objets`) |
 | `file-attente.yml` | `execution-delay-ticks`, `purge-after-days`, `list-lines` ; la file elle-même est dans `donnees/file-attente.yml` |
 
 ## Compilation

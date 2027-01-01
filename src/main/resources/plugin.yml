@@ -9,6 +9,12 @@ description: "Commandes utilitaires : messages colorés (/sm, /sbc), titres et b
 softdepend:
   - PlaceholderAPI
   - packetevents
+  - LuckPerms
+
+# Ces commandes passent devant celles d'Essentials tant qu'il est là, et SHTweaks (/condense allpages) se place devant la nôtre
+loadbefore:
+  - Essentials
+  - SHTweaks
 
 commands:
   shcommands:
@@ -20,6 +26,7 @@ commands:
   sbc:
     description: Diffuse un message à tous les joueurs, avec [/commande] cliquable
     usage: /<command> <message>
+    aliases: [broadcast, bc]
   st:
     description: Envoie un titre et un sous-titre à un joueur
     usage: '/<command> [options] <joueur> <titre>[\n<sous-titre>]'
@@ -66,6 +73,84 @@ commands:
     aliases: [qc, shqueuecommand]
     # Une sous-commande se délègue seule : la commande est ouverte à qui a l'un de ces droits
     permission: shcommands.queue;shcommands.admin.reload;shcommands.admin.queue.list;shcommands.admin.queue.clear
+  enderchest:
+    description: "Ouvre son coffre de l'End, ou celui d'un autre joueur"
+    usage: "/<command> [joueur]"
+    aliases: [ec, echest, eec]
+  craft:
+    description: "Ouvre un établi"
+    usage: "/<command>"
+    aliases: [workbench]
+  anvil:
+    description: "Ouvre une enclume"
+    usage: "/<command>"
+  stonecutter:
+    description: "Ouvre un tailleur de pierre"
+    usage: "/<command>"
+  grindstone:
+    description: "Ouvre une meule"
+    usage: "/<command>"
+  trash:
+    description: "Ouvre une poubelle"
+    usage: "/<command>"
+    aliases: [disposal]
+  condense:
+    description: "Compacte les objets en blocs"
+    usage: "/<command> [objet|hand|inventory|all]"
+    aliases: [compact, blocks, toblocks]
+  feed:
+    description: "Rassasie"
+    usage: "/<command> [joueur]"
+    aliases: [eat, efeed]
+  heal:
+    description: "Soigne"
+    usage: "/<command> [joueur]"
+  repair:
+    description: "Répare l'objet en main, ou tout l'inventaire"
+    usage: "/<command> [hand|all]"
+    aliases: [fix]
+  speed:
+    description: "Règle la vitesse de vol ou de marche"
+    usage: "/<command> [fly|walk] <1 à 10> [joueur]"
+    aliases: [flyspeed, walkspeed]
+  hat:
+    description: "Porte l'objet en main sur la tête"
+    usage: "/<command> [remove]"
+  ptime:
+    description: "Change l'heure que voit un joueur"
+    usage: "/<command> [heure|reset] [joueur|*]"
+  pweather:
+    description: "Change la météo que voit un joueur"
+    usage: "/<command> [sun|storm|reset] [joueur|*]"
+  ext:
+    description: "Éteint le feu sur soi ou sur un joueur"
+    usage: "/<command> [joueur]"
+    aliases: [eext]
+  kit:
+    description: "Liste les kits ou en prend un"
+    usage: "/<command> [kit] [joueur]"
+    aliases: [kits, ekit, ekits]
+  invsee:
+    description: "Regarde l'inventaire d'un joueur"
+    usage: "/<command> <joueur>"
+  gamemode:
+    description: "Change le mode de jeu"
+    usage: "/<command> <mode> [joueur]"
+    aliases: [gm, gmc, gms, gmsp, sp, egamemode]
+  item:
+    description: "Se donne un objet"
+    usage: "/<command> <objet> [quantité] [détails]"
+    aliases: [i]
+  give:
+    description: "Donne un objet à un joueur"
+    usage: "/<command> <joueur> <objet> [quantité] [détails]"
+  seen:
+    description: "Dit depuis quand un joueur est en ligne ou parti"
+    usage: "/<command> <joueur>"
+  time:
+    description: "Lit ou règle l'heure des mondes"
+    usage: "/<command> [set|add] <heure> [monde]"
+    aliases: [day, night]
 
 permissions:
   shcommands.use:
@@ -152,3 +237,177 @@ permissions:
   shcommands.admin.queue.clear:
     description: Retirer les commandes en attente d'un joueur (/qc clear)
     default: op
+  shcommands.craft:
+    description: '/craft'
+    default: op
+  shcommands.anvil:
+    description: '/anvil'
+    default: op
+  shcommands.stonecutter:
+    description: '/stonecutter'
+    default: op
+  shcommands.grindstone:
+    description: '/grindstone'
+    default: op
+  shcommands.trash:
+    description: '/trash'
+    default: op
+  shcommands.condense:
+    description: '/condense'
+    default: op
+  shcommands.heal:
+    description: '/heal'
+    default: op
+  shcommands.heal.others:
+    description: '/heal sur un autre joueur'
+    default: op
+  shcommands.heal.cooldown.bypass:
+    description: '/heal sans délai'
+    default: op
+  shcommands.feed:
+    description: '/feed'
+    default: op
+  shcommands.feed.others:
+    description: '/feed sur un autre joueur'
+    default: op
+  shcommands.feed.cooldown.bypass:
+    description: '/feed sans délai'
+    default: op
+  shcommands.ext:
+    description: '/ext'
+    default: op
+  shcommands.ext.others:
+    description: '/ext sur un autre joueur'
+    default: op
+  shcommands.repair:
+    description: '/repair sur l''objet en main'
+    default: op
+  shcommands.repair.all:
+    description: '/repair all'
+    default: op
+  shcommands.repair.armor:
+    description: '/repair all répare aussi l''armure'
+    default: op
+  shcommands.repair.enchanted:
+    description: 'Réparer un objet enchanté quand reparation.objets-enchantes est false'
+    default: op
+  shcommands.speed:
+    description: '/speed'
+    default: op
+  shcommands.speed.fly:
+    description: '/speed en vol'
+    default: op
+  shcommands.speed.walk:
+    description: '/speed à pied'
+    default: op
+  shcommands.speed.bypass:
+    description: 'Vitesse sans le plafond de pratiques.yml'
+    default: op
+  shcommands.speed.others:
+    description: '/speed sur un autre joueur'
+    default: op
+  shcommands.hat:
+    description: '/hat, et poser un bloc sur sa tête d''un clic'
+    default: op
+  shcommands.hat.ignore-binding:
+    description: 'Enlever un chapeau maudit'
+    default: op
+  shcommands.ptime:
+    description: '/ptime'
+    default: op
+  shcommands.ptime.others:
+    description: '/ptime sur un autre joueur'
+    default: op
+  shcommands.pweather:
+    description: '/pweather'
+    default: op
+  shcommands.pweather.others:
+    description: '/pweather sur un autre joueur'
+    default: op
+  shcommands.enderchest:
+    description: '/ec'
+    default: op
+  shcommands.enderchest.others:
+    description: 'Voir le coffre de l''End d''un autre (en lecture seule sans shmod.ender)'
+    default: op
+  shcommands.invsee:
+    description: 'Voir l''inventaire d''un joueur (en lecture seule sans shmod.inventaire)'
+    default: op
+  shcommands.gamemode:
+    description: '/gamemode (le mode demande son propre droit)'
+    default: op
+  shcommands.gamemode.creative:
+    description: 'Passer en créatif'
+    default: op
+  shcommands.gamemode.survival:
+    description: 'Passer en survie'
+    default: op
+  shcommands.gamemode.adventure:
+    description: 'Passer en aventure'
+    default: op
+  shcommands.gamemode.spectator:
+    description: 'Passer en spectateur'
+    default: op
+  shcommands.gamemode.all:
+    description: 'Passer dans tous les modes'
+    default: op
+  shcommands.gamemode.others:
+    description: 'Changer le mode d''un autre'
+    default: op
+  shcommands.item:
+    description: '/item et /i'
+    default: op
+  shcommands.give:
+    description: '/give'
+    default: op
+  shcommands.seen:
+    description: '/seen'
+    default: op
+  shcommands.time:
+    description: '/time, /day et /night : lire l''heure'
+    default: op
+  shcommands.time.set:
+    description: 'Changer l''heure d''un monde'
+    default: op
+  shcommands.kit:
+    description: '/kit et /kits (chaque kit demande shcommands.kits.<nom>)'
+    default: op
+  shcommands.kit.others:
+    description: 'Donner un kit à un autre joueur'
+    default: op
+  shcommands.kit.exemptdelay:
+    description: 'Prendre les kits sans délai'
+    default: op
+  shcommands.admin.kits:
+    description: 'Créer et modifier les kits avec /shcommands kit'
+    default: op
+  shcommands.kick:
+    description: '/shcommands kick, pour les menus'
+    default: op
+  shcommands.joinfullserver:
+    description: 'Entrer quand le serveur est plein'
+    default: op
+  shcommands.signs.color:
+    description: 'Couleurs & sur les panneaux'
+    default: op
+  shcommands.signs.format:
+    description: 'Styles & sur les panneaux'
+    default: op
+  shcommands.signs.magic:
+    description: 'Texte brouillé sur les panneaux'
+    default: op
+  shcommands.signs.rgb:
+    description: 'Couleurs &#rrggbb sur les panneaux'
+    default: op
+  shcommands.pvpdelay.exempt:
+    description: 'Frapper un joueur dès sa connexion'
+    default: op
+  shcommands.motd:
+    description: 'Recevoir le message d''accueil à la connexion'
+    default: true
+  shcommands.keepinv:
+    description: 'Garder son inventaire à la mort'
+    default: false
+  shcommands.keepxp:
+    description: 'Garder ses niveaux à la mort'
+    default: false

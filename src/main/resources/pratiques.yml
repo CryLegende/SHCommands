@@ -1,0 +1,40 @@
+# Réglages des commandes du quotidien (/heal, /speed, /repair, /give, /hat…). /shcommands reload les relit.
+# Les textes sont dans messages.yml, les droits dans plugin.yml (préfixe shcommands.).
+
+soins:
+  # Secondes entre deux soins, communes à /heal et /feed. 0 : sans délai. shcommands.heal.cooldown.bypass et
+  # shcommands.feed.cooldown.bypass passent outre.
+  delai-secondes: 300
+  # true : /heal retire aussi les effets de potion.
+  retire-les-effets: true
+
+vitesse:
+  # Ce que vaut /speed 10 en vol et à pied, de 0.1 à 1. shcommands.speed.bypass monte à 1.
+  maximum-vol: 0.8
+  maximum-marche: 0.8
+
+reparation:
+  # false : /repair laisse les objets enchantés, sauf avec shcommands.repair.enchanted.
+  objets-enchantes: true
+
+chapeau:
+  # true : un clic gauche sur la case du casque avec un bloc à la souris le pose sur la tête (droit shcommands.hat).
+  au-clic: true
+
+combat:
+  # Secondes après sa connexion pendant lesquelles un joueur ne peut frapper aucun joueur. 0 : tout de suite.
+  # shcommands.pvpdelay.exempt passe outre.
+  attente-connexion-secondes: 5
+
+objets:
+  # Quantité la plus grande d'un /give ou d'un /item.
+  quantite-maximum: 6400
+
+# Noms courts compris par /give, /item et /condense, en plus des identifiants du jeu (avec ou sans « _ »).
+#   go: gold_ore
+alias-objets:
+  go: gold_ore
+  gblock: gold_block
+  ironblock: iron_block
+  nametag: name_tag
+  enderpearl: ender_pearl

@@ -1,0 +1,19 @@
+# Les kits donnés par /kit <nom>, les menus et la console.
+#
+# Chaque kit :
+#   delai   secondes entre deux prises par un même joueur. 0 : sans délai. -1 : une seule fois.
+#   objets  ses lignes, données dans l'ordre :
+#             'diamond_sword 1'                 un objet et sa quantité, comme dans /give
+#             'cookie 4 name:&6Cookie lore:Bon_appétit|Encore sharpness:1'   avec nom, description, enchantement
+#             '/commande {player}'              une commande lancée par la console, après les objets
+#             '@rO0ABXNy…'                      un objet exact enregistré en jeu
+#
+# Droit : shcommands.kits.<nom>. La console et les menus (/kit <nom> <joueur>) donnent sans droit ni délai.
+# En jeu (shcommands.admin.kits) : /shcommands kit save <nom> [délai] enregistre son inventaire comme contenu du kit.
+
+kits:
+#  exemple:
+#    delai: 86400
+#    objets:
+#    - 'bread 16'
+#    - '/minecraft:give {player} torch 32'

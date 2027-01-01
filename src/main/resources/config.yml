@@ -83,8 +83,14 @@ titres:
 # PlaceholderAPI résolus pour lui. Un texte vide une fois les placeholders résolus ne montre rien. Se relit avec
 # /shcommands reload.
 accueil:
-  # false : un joueur qui était là quand le serveur a redémarré ne revoit ni le titre ni la barre en revenant.
+  # false : un joueur qui était là quand le serveur a redémarré ne revoit ni le titre, ni la barre, ni le message.
   apres-redemarrage: false
+  message:
+    # true pour envoyer le message à la connexion (droit shcommands.motd, donné à tous).
+    actif: false
+    # Fichier texte du dossier du plugin, une ligne du chat par ligne. Codes & et &#rrggbb, {PLAYER} et placeholders
+    # PlaceholderAPI, les adresses deviennent cliquables. /shcommands reload le relit.
+    fichier: motd.txt
   titre:
     # true pour montrer le titre d'accueil.
     actif: false

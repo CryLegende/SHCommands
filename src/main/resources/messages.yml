@@ -181,3 +181,165 @@ file-attente:
   # Envoyé au joueur après l'exécution de ses commandes en attente, par exemple :
   # "&7%count% commande(s) en attente ont été exécutées pour vous."
   commands-executed-on-join: ""
+
+# Écritures communes
+# Une heure du jeu : %h24%, %h12% et %ticks%
+heure: "&e%h24% &7ou &e%h12% &7ou &e%ticks%"
+# Unités des temps d'attente et d'absence
+durees:
+  an: "année"
+  an-pluriel: "années"
+  mois: "mois"
+  mois-pluriel: "mois"
+  jour: "jour"
+  jour-pluriel: "jours"
+  heure: "heure"
+  heure-pluriel: "heures"
+  minute: "minute"
+  minute-pluriel: "minutes"
+  seconde: "seconde"
+  seconde-pluriel: "secondes"
+  maintenant: "maintenant"
+
+# Commandes des joueurs : /craft, /trash, /heal, /feed, /repair, /condense, /speed, /hat, /ptime, /pweather, /ext
+joueurs:
+  sans-droit: "&7&l« &c&lSH &8&l» &7Vous n’avez pas accès à cette commande."
+  # %commande% : la commande tapée
+  joueurs-seulement: "&7&l« &c&lSH &8&l» &7Seuls les joueurs en jeu peuvent utiliser &c%commande%&7."
+  introuvable: "&7Joueur introuvable."
+  jamais-venu: "&7&l« &e&lSH &8&l» &7Le joueur &e%joueur% &7n’a jamais été sur le serveur."
+  objet-inconnu: "&7&l« &c&lSH &8&l» &7Nom d’objet inconnu : &c%nom%&7."
+  # Écran de connexion quand le serveur est plein
+  serveur-complet: "&7&l« &6&lSH &8&l» &7Le serveur est complet !"
+  poubelle:
+    ouverture: "&7&l« &e&lSH &8&l» &7Ouverture du menu de destruction..."
+    titre: "Disposal"
+  soin:
+    fait: "&7&l« &a&lSH &8&l» &7Vous avez été soigné(e)."
+    autre: "&7&l« &a&lSH &8&l» &a%joueur% &7a été soigné."
+    mort: "&7&l« &c&lSH &8&l» &7Vous ne pouvez pas soigner quelqu’un qui est mort !"
+    # %temps% : ce qu'il reste avant le prochain /heal ou /feed
+    delai: "&7&l« &6&lSH &8&l» &7Temps avant le prochain soin : &6%temps%&7."
+  repas:
+    fait: "&7&l« &a&lSH &8&l» &7Vous avez été rassasié(e)."
+    autre: "&7&l« &a&lSH &8&l» &7Vous avez rassasié &a%joueur%&7."
+  feu:
+    eteint: "&7&l« &a&lSH &8&l» &7Vous avez arrêté de brûler."
+    autre: "&7&l« &a&lSH &8&l» &7Vous avez éteint le feu sur &a%joueur%&7."
+  reparation:
+    usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/%commande% [hand|all]"
+    # %objets% : les noms réparés
+    fait: "&7&l« &a&lSH &8&l» &7Réparé : &a%objets%&7."
+    deja-bon: "&7&l« &e&lSH &8&l» &7Cet objet est &edéjà en bon état&7."
+    rien: "&7&l« &e&lSH &8&l» &7Aucun objet ne nécessite de réparation."
+    impossible: "&7&l« &c&lSH &8&l» &7Cet objet ne peut pas être réparé."
+    enchante: "&7&l« &c&lSH &8&l» &7Vous n’êtes pas autorisé à réparer les objets enchantés."
+    # [/repair] devient un bouton
+    tout-reserve: "&7&l« &c&lSH &8&l» &7Tout réparer demande le grade &aÉlite&7. [/repair]"
+  condense:
+    fait: "&7&l« &a&lSH &8&l» &7Tous les items ont été convertis en blocs."
+    rien: "&7&l« &c&lSH &8&l» &7Vous n’avez pas d’items pouvant être convertis en blocs."
+  vitesse:
+    usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/%commande% [fly|walk] <1 à 10> [joueur]"
+    en-vol: "en vol"
+    a-pied: "à pied"
+    # %genre% : en vol ou à pied, %vitesse% : le nombre choisi
+    reglee: "&7&l« &a&lSH &8&l» &7Vitesse &a%genre%&7 de &a%joueur%&7 réglée sur &a%vitesse%&7."
+  chapeau:
+    mis: "&7&l« &a&lSH &8&l» &7Profitez de votre nouveau chapeau !"
+    retire: "&7&l« &a&lSH &8&l» &7Votre chapeau a été retiré."
+    aucun: "&7&l« &c&lSH &8&l» &7Vous ne portez pas de chapeau."
+    main-vide: "&7&l« &c&lSH &8&l» &7Vous devez avoir quelque chose à porter dans votre main."
+    pas-cet-objet: "&7&l« &c&lSH &8&l» &7Erreur, vous ne pouvez pas utiliser cet item comme chapeau !"
+    maudit: "&7&l« &c&lSH &8&l» &7Vous ne pouvez pas enlever un chapeau avec la malédiction du lien éternel !"
+  ptime:
+    usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/%commande% [heure|reset] [joueur|*]"
+    autres-refuse: "&7&l« &c&lSH &8&l» &7Vous n’êtes pas autorisé à modifier l’heure des autres joueurs."
+    normale: "&7&l« &e&lSH &8&l» &7Pour &e%joueur% &7l’heure est normale et correspond au serveur."
+    actuelle: "&7&l« &e&lSH &8&l» &7Pour &e%joueur% &7il est %heure%&7."
+    figee: "&7&l« &e&lSH &8&l» &7L’heure de &e%joueur% &7est corrigée à %heure%&7."
+    remise: "&7&l« &a&lSH &8&l» &7L’heure a été réinitialisée à : &a%joueurs%"
+    reglee: "&7&l« &a&lSH &8&l» &7L’heure du joueur a été réglée à %heure% &7pour : &a%joueurs%"
+    fixee: "&7&l« &a&lSH &8&l» &7L’heure du joueur a été fixée à %heure% &7pour : &a%joueurs%"
+  pweather:
+    usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/%commande% [sun|storm|reset] [joueur|*]"
+    invalide: "&7&l« &c&lSH &8&l» &7Type de météo invalide. Utilisation : &c/%commande% [sun|storm|reset]"
+    autres-refuse: "&7&l« &c&lSH &8&l» &7Vous n’êtes pas autorisé à modifier la météo des autres joueurs."
+    normale: "&7&l« &e&lSH &8&l» &7Pour &e%joueur% &7la météo est normale et correspond au serveur."
+    actuelle: "&7&l« &e&lSH &8&l» &7Pour &e%joueur% &7la météo est &e%meteo%&7."
+    remise: "&7&l« &a&lSH &8&l» &7La météo a été réinitialisée à : &a%joueurs%"
+    reglee: "&7&l« &a&lSH &8&l» &7La météo du joueur a été réglée à &a%meteo% &7pour : &a%joueurs%"
+
+# Commandes de l'équipe : /invsee, /ec d'un autre, /gamemode, /item, /give, /seen, /time, /shcommands kick
+equipe:
+  invsee:
+    usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/%commande% <joueur>"
+    soi-meme: "&7&l« &c&lSH &8&l» &7Vous ne pouvez voir que les inventaires des autres joueurs."
+    # Titre de la copie en lecture seule, %joueur% : à qui elle est
+    titre: "&8Inventaire de %joueur%"
+    titre-ender: "&8Coffre de l’End de %joueur%"
+  mode:
+    invalide: "&7&l« &c&lSH &8&l» &7Vous devez spécifier un joueur/mode valide."
+    # %mode% : le nom ci-dessous
+    change: "&7&l« &a&lSH &8&l» &7Mode de jeu &a%mode% &7pour &a%joueur%&7."
+    refuse: "&7&l« &c&lSH &8&l» &7Vous n’avez pas la permission de passer en mode &c%mode%&7."
+    creative: "créatif"
+    survival: "survie"
+    adventure: "aventure"
+    spectator: "spectateur"
+  donner:
+    usage-item: "&7&l« &c&lSH &8&l» &7Utilisation : &c/%commande% <objet> [quantité] [détails]"
+    usage-give: "&7&l« &c&lSH &8&l» &7Utilisation : &c/%commande% <joueur> <objet> [quantité] [détails]"
+    item: "&7&l« &a&lSH &8&l» &7Don de &a%quantite% %objet% &7à &a%joueur%&7."
+    give: "&7&l« &a&lSH &8&l» &a%quantite% %objet% &7ont été donnés à &a%joueur%&7."
+    quantite: "&7&l« &c&lSH &8&l» &7La quantité va de &c1 &7à &c%maximum%&7."
+    detail-inconnu: "&7&l« &c&lSH &8&l» &7Détail d’objet incompris : &c%detail%&7."
+  vu:
+    usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/%commande% <joueur>"
+    en-ligne: "&7&l« &e&lSH &8&l» &7Le joueur &e%joueur% &7est &aen ligne &7depuis &e%temps%&7."
+    hors-ligne: "&7&l« &e&lSH &8&l» &7Le joueur &e%joueur% &7est &chors-ligne &7depuis &e%temps%&7."
+  temps:
+    usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/%commande% [set|add] <heure> [monde]"
+    # Un seul monde lu
+    seul: "&7&l« &e&lSH &8&l» %heure%"
+    actuel: "&7&l« &e&lSH &8&l» &7Il est %heure% &7dans &e%monde%&7."
+    regle: "&7&l« &a&lSH &8&l» &7L’heure a été réglée à &a%heure% &7dans : &a%mondes%"
+    ajoute: "&7&l« &a&lSH &8&l» &7L’heure a été avancée de &a%heure% &7dans : &a%mondes%"
+    monde-inconnu: "&7&l« &c&lSH &8&l» &7Monde invalide."
+    refuse: "&7&l« &c&lSH &8&l» &7Vous n’êtes pas autorisé à changer l’heure."
+  expulsion:
+    usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/shcommands kick <joueur> <message>"
+
+# /kit et /shcommands kit
+kits:
+  # %kits% : les noms, séparés par « separateur »
+  liste: "&7&l« &e&lSH &8&l» &7Kits : &e%kits%"
+  separateur: " "
+  # Un kit dont le délai court encore, dans la liste
+  en-attente: "&m%kit%&r&e"
+  aucun: "&7&l« &e&lSH &8&l» &7Il n’y a pas encore de kits disponibles."
+  recu: "&7&l« &a&lSH &8&l» &7Kit &a%kit% &7reçu."
+  donne-a: "&7&l« &a&lSH &8&l» &7Don du kit &a%kit% &7à &a%joueur%&7."
+  au-sol: "&7&l« &6&lSH &8&l» &7Votre inventaire était plein, le kit est par terre."
+  inconnu: "&7&l« &c&lSH &8&l» &7Ce kit n’existe pas."
+  proposition: "&7&l« &6&lSH &8&l» &7Vouliez-vous dire &6%kits% &7?"
+  autre-grade: "&7&l« &c&lSH &8&l» &7Ce kit est réservé à un autre grade."
+  deja-pris: "&7&l« &c&lSH &8&l» &7Vous ne pouvez pas utiliser ce kit de nouveau."
+  attendre: "&7&l« &c&lSH &8&l» &7Vous ne pouvez pas utiliser ce kit pendant encore &c%temps%&7."
+  # Texte de %shcommands_kit_temps_<kit>% pour un kit déjà pris qui ne se reprend pas
+  une-seule-fois: "jamais"
+  mal-defini: "&7&l« &c&lSH &8&l» &7Ce kit est mal défini. Contactez un administrateur."
+  # Dans les premières secondes après un démarrage
+  chargement: "&7&l« &6&lSH &8&l» &7Les kits se préparent, réessayez dans un instant."
+  admin:
+    usage: "&7&l« &c&lSH &8&l» &7Utilisation : &c/shcommands kit <save|delay|command|delete|show|reset|give> <kit> [...]"
+    enregistre: "&7&l« &a&lSH &8&l» &7Kit &a%kit% &7enregistré : &a%nombre% &7ligne(s)."
+    supprime: "&7&l« &a&lSH &8&l» &7Le kit &a%kit% &7a été supprimé."
+    delai-change: "&7&l« &a&lSH &8&l» &7Délai du kit &a%kit% &7changé."
+    delai-remis: "&7&l« &a&lSH &8&l» &7Réinitialisation du délai de réutilisation du kit &a%kit% &7pour &a%joueur%&7."
+    duree-invalide: "&7&l« &c&lSH &8&l» &7Délai invalide. Exemples : &c7j&7, &c12h&7, &c1j12h&7, &c0&7, &conce&7."
+    vide: "&7&l« &c&lSH &8&l» &7Votre inventaire est vide : rien à enregistrer."
+    echec: "&7&l« &c&lSH &8&l» &7kits.yml n’a pas pu être écrit, voir la console."
+    contenu: "&7&l« &e&lSH &8&l» &7Le kit &e%kit% &7(délai : &e%delai% s&7) contient :"
+    ligne: "&8 • &f%ligne%"
+    faute: "&8 • &cIncompris : %ligne%"

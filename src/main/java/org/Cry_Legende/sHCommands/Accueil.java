@@ -1,6 +1,8 @@
 package org.Cry_Legende.sHCommands;
 
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.Cry_Legende.sHCommands.ArgsTitre.Durees;
+import org.Cry_Legende.socle.Couleurs;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -11,13 +13,18 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 
+import java.io.File;
+import java.io.IOException;
 import java.lang.management.ManagementFactory;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Titre et barre d'action montrés à un joueur qui se connecte (section accueil de config.yml). Le délai se compte en
+ * Titre, barre d'action et message montrés à un joueur qui se connecte (section accueil de config.yml). Le délai se compte en
  * ticks après la connexion ; un joueur jamais venu sur ce serveur peut avoir ses propres textes, et celui qui était là quand
  * le serveur a redémarré n'est pas accueilli une deuxième fois : il n'est pas parti.
  */
@@ -26,7 +33,8 @@ final class Accueil implements Listener {
     /** Réglages de la section accueil, lus d'un coup : un rechargement les remplace tous ensemble. */
     record Reglages(boolean titreActif, String titre, String sousTitre, String premierTitre, String premierSousTitre,
                     long delaiTitre, Durees durees,
-                    boolean barreActive, String barre, String premiereBarre, long delaiBarre, boolean apresRedemarrage) {
+                    boolean barreActive, String barre, String premiereBarre, long delaiBarre, boolean apresRedemarrage,
+                    boolean messageActif, String messageFichier) {
     }
 
     private static final long DEMARRAGE = ManagementFactory.getRuntimeMXBean().getStartTime();
@@ -34,7 +42,11 @@ final class Accueil implements Listener {
     private static final long ARRET_MAX = 120_000L;
 
     private final SHCommands plugin;
+    private static final LegacyComponentSerializer LECTEUR = LegacyComponentSerializer.builder()
+        .character('§').hexColors().useUnusualXRepeatedCharacterHexFormat().extractUrls().build();
+
     private volatile Reglages reglages = lire(new YamlConfiguration());
+    private volatile List<String> message = List.of();
     /** En train de se connecter, présents juste avant le redémarrage. */
     private final Set<UUID> deRetour = ConcurrentHashMap.newKeySet();
 
@@ -42,9 +54,37 @@ final class Accueil implements Listener {
         this.plugin = plugin;
     }
 
-    /** Relit la section accueil. */
+    /** Relit la section accueil et le fichier du message. */
     void recharger(ConfigurationSection config) {
-        reglages = lire(config);
+        Reglages lus = lire(config);
+        reglages = lus;
+        message = lus.messageActif() ? lignes(new File(plugin.getDataFolder(), lus.messageFichier())) : List.of();
+    }
+
+    private List<String> lignes(File fichier) {
+        if (!fichier.isFile()) {
+            plugin.getLogger().warning("Message d'accueil : " + fichier.getName() + " introuvable, rien n'est envoyé.");
+            return List.of();
+        }
+        try {
+            List<String> lues = Files.readAllLines(fichier.toPath(), StandardCharsets.UTF_8);
+            // La marque d'encodage qu'ajoutent certains éditeurs ne s'affiche pas
+            if (!lues.isEmpty() && lues.getFirst().startsWith("\uFEFF")) {
+                lues.set(0, lues.getFirst().substring(1));
+            }
+            return List.copyOf(lues);
+        } catch (IOException e) {
+            plugin.getLogger().warning("Message d'accueil : " + fichier.getName() + " illisible (" + e.getMessage() + ").");
+            return List.of();
+        }
+    }
+
+    /** Envoie le message d'accueil : codes &, {PLAYER}, placeholders, adresses cliquables. */
+    private void envoyer(Player joueur, List<String> lignes) {
+        for (String ligne : lignes) {
+            String texte = SHCommands.placeholders(joueur, ligne.replace("{PLAYER}", joueur.getName()));
+            joueur.sendMessage(LECTEUR.deserialize(Couleurs.codes(texte)));
+        }
     }
 
     static Reglages lire(ConfigurationSection config) {
@@ -62,7 +102,9 @@ final class Accueil implements Listener {
             config.getString("accueil.barre.texte", ""),
             config.getString("accueil.barre.premiere-connexion", ""),
             config.getLong("accueil.barre.delai", 60),
-            config.getBoolean("accueil.apres-redemarrage", false));
+            config.getBoolean("accueil.apres-redemarrage", false),
+            config.getBoolean("accueil.message.actif", false),
+            config.getString("accueil.message.fichier", "motd.txt"));
     }
 
     /** Vu sur ce serveur jusqu'à son arrêt : parti juste avant que celui-ci soit lancé. */
@@ -88,6 +130,12 @@ final class Accueil implements Listener {
             return;
         }
         boolean premiere = !joueur.hasPlayedBefore();
+
+        List<String> lignes = message;
+        if (!lignes.isEmpty() && joueur.hasPermission("shcommands.motd")) {
+            // Au tick suivant : après les messages que d'autres envoient à la connexion même
+            joueur.getScheduler().execute(plugin, () -> envoyer(joueur, lignes), null, 1L);
+        }
 
         if (r.titreActif()) {
             // Les textes de première connexion remplacent les normaux, sauf s'ils sont tous les deux vides
