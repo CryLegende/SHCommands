@@ -130,11 +130,7 @@ listes:
 | `/time [set\|add] <heure> [monde]` | `/day`, `/night` | Heure des mondes | `shcommands.time`, `shcommands.time.set` |
 | `/shcommands kit …` | — | Crée et modifie les kits | `shcommands.admin.kits` |
 | `/shcommands kick <joueur> <message>` | — | Expulse avec un message | `shcommands.kick` |
-| `/sm <joueur> <message>` | — | Envoie un message coloré à un joueur (codes `&` et `&#rrggbb`, `\n` ou `%nl%` pour un retour à la ligne, `[/commande]` et `[adresse.fr]` cliquables) | `shcommands.<commande>` | Les commandes du quotidien et d'équipe : voir le tableau des commandes et `plugin.yml` | `op` |
-| `shcommands.kits.<nom>` | Prendre ce kit | personne |
-| `shcommands.motd` | Recevoir le message d'accueil | tous |
-| `shcommands.keepinv`, `.keepxp` | Garder inventaire ou niveaux à la mort | personne |
-| `shcommands.use` |
+| `/sm <joueur> <message>` | — | Envoie un message coloré à un joueur (codes `&` et `&#rrggbb`, `\n` ou `%nl%` pour un retour à la ligne, `[/commande]` et `[adresse.fr]` cliquables) | `shcommands.use` |
 | `/sbc <message>` | `/broadcast`, `/bc` | Même message pour tous les joueurs connectés, avec une copie dans la console | `shcommands.broadcast` |
 | `/st [options] <joueur> <titre>[\n<sous-titre>]` | — | Envoie un titre et un sous-titre à un joueur (options `-fadein=`, `-stay=`, `-fadeout=` en ticks) | `shcommands.use` |
 | `/sbt [options] <titre>[\n<sous-titre>]` | — | Même titre pour tous les joueurs de ce serveur | `shcommands.broadcast` |
@@ -161,6 +157,10 @@ listes:
 
 | Permission | Description | Par défaut |
 |---|---|---|
+| `shcommands.<commande>` | Les commandes du quotidien et d'équipe : voir le tableau des commandes et `plugin.yml` | `op` |
+| `shcommands.kits.<nom>` | Prendre ce kit | personne |
+| `shcommands.motd` | Recevoir le message d'accueil | tous |
+| `shcommands.keepinv`, `.keepxp` | Garder inventaire ou niveaux à la mort | personne |
 | `shcommands.use` | Permet d'utiliser /sm, /st, /sa et /ps | `op` |
 | `shcommands.broadcast` | Permet d'utiliser /sbc, /sbt et /sba | `op` |
 | `shcommands.hide` | `/hide` | tous |
