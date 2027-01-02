@@ -12,25 +12,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** La file : l'UUID sous lequel une commande attend un joueur absent, et sa sortie juste avant de partir. */
+/** La file : la commande qui attend un joueur absent, et sa sortie juste avant de partir. */
 class FileAttenteTest {
 
     private static final UUID HORS_LIGNE = UUID.fromString("e3e42684-b2b0-383b-9db3-0662289db417");
 
     @Test
-    void joueurJava() {
-        UUID uuid = FileAttente.uuidSurCeServeur("Cry_Legende", null);
-        assertEquals(3, uuid.version(), "UUID hors ligne");
-        assertEquals(uuid, FileAttente.uuidSurCeServeur("Cry_Legende", uuid));
-        // L'UUID premium d'un compte original, laissé dans le cache des pseudos, ne sert pas ici
-        assertEquals(uuid, FileAttente.uuidSurCeServeur("Cry_Legende", UUID.randomUUID()));
-        assertEquals(uuid, FileAttente.uuidSurCeServeur("Cry_Legende", HORS_LIGNE));
-    }
-
-    @Test
-    void joueurBedrock() {
-        UUID floodgate = UUID.fromString("00000000-0000-0000-0009-000002c8513e");
-        assertEquals(floodgate, FileAttente.uuidSurCeServeur(".Joueur", floodgate));
+    void laCommandeSuitLeJoueurQuiChangeDePseudo() {
+        assertEquals("ccmd %player% if -perm:x-=0 do tfly add %player% 10m", FileAttente.sansPseudo("ccmd Bob if -perm:x-=0 do tfly add bob 10m", "Bob"));
+        assertEquals("sm .Bob salut Bobby, Bob_2", FileAttente.sansPseudo("sm .Bob salut Bobby, Bob_2", "Bob"), "le pseudo d'un autre ne change pas");
+        assertEquals("shcrates givekey %player% ordinaire 1", FileAttente.sansPseudo("shcrates givekey .Bob ordinaire 1", ".Bob"), "Bedrock");
     }
 
     @Test

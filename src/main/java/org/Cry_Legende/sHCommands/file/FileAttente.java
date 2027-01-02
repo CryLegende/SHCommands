@@ -35,6 +35,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 
 /**
  * /shqueuecommands (alias /qc) : met en file d'attente les commandes destinées aux joueurs hors ligne ; elles partent de
@@ -235,30 +236,22 @@ public final class FileAttente implements TabExecutor, Listener {
     }
 
     /**
-     * Joueur désigné par un pseudo, sans lecture de fichier ni requête réseau. Le cache des pseudos du serveur rétablit les
-     * majuscules exactes, qui changent l'UUID.
+     * Joueur désigné par un pseudo, sans lecture de fichier ni requête réseau. Le serveur rétablit les majuscules exactes, qui
+     * changent l'UUID, et connaît celui d'un joueur Bedrock ou d'un joueur qui a changé de pseudo.
      */
     private static Vise viser(String pseudo) {
-        Player enLigne = Bukkit.getPlayerExact(pseudo);
-        if (enLigne != null) {
-            return new Vise(enLigne.getName(), enLigne.getUniqueId(), true);
-        }
-        OfflinePlayer connu = Bukkit.getOfflinePlayerIfCached(pseudo);
-        String nom = connu != null && connu.getName() != null ? connu.getName() : pseudo;
-        UUID enCache = connu == null ? null : connu.getUniqueId();
-        UUID uuid = uuidSurCeServeur(nom, enCache);
-        // Dans le cache sous l'UUID de ce serveur : il s'y est connecté, son fichier de joueur n'a rien à apprendre
-        return new Vise(nom, uuid, uuid.equals(enCache));
+        OfflinePlayer joueur = Bukkit.getOfflinePlayer(pseudo);
+        OfflinePlayer connu = joueur.isOnline() ? joueur : Bukkit.getOfflinePlayerIfCached(pseudo);
+        // Connu sous cet UUID : il s'est connecté à ce serveur, son fichier de joueur n'a rien à apprendre
+        return new Vise(joueur.getName(), joueur.getUniqueId(), connu != null && connu.getUniqueId().equals(joueur.getUniqueId()));
     }
 
     /**
-     * UUID d'un joueur sur ce serveur : celui que donne Floodgate à un joueur Bedrock (00000000-0000-0000-…), gardé dans le
-     * cache des pseudos ; pour tous les autres, l'UUID hors ligne de leur pseudo. Le cache peut contenir l'UUID premium d'un
-     * compte original : il ne sert pas ici.
+     * La commande sans le pseudo du joueur, remplacé par %player% : il peut en changer avant de revenir, et la récompense doit
+     * quand même lui arriver.
      */
-    static UUID uuidSurCeServeur(String nom, UUID enCache) {
-        return enCache != null && enCache.getMostSignificantBits() == 0 ? enCache
-            : UUID.nameUUIDFromBytes(("OfflinePlayer:" + nom).getBytes(StandardCharsets.UTF_8));
+    static String sansPseudo(String commande, String pseudo) {
+        return commande.replaceAll("(?i)(?<![\\w.])" + Pattern.quote(pseudo) + "(?![\\w.])", "%player%");
     }
 
     /** Lance une commande de la file pour un joueur connecté. Faux si aucun plugin ne connaît cette commande. */
@@ -418,7 +411,8 @@ public final class FileAttente implements TabExecutor, Listener {
             return;
         }
         Vise vise = viser(args[1]);
-        Demande demande = new Demande(sender, args[1], vise.nom(), vise.uuid(), String.join(" ", Arrays.copyOfRange(args, 2, args.length)));
+        String commande = sansPseudo(String.join(" ", Arrays.copyOfRange(args, 2, args.length)), vise.nom());
+        Demande demande = new Demande(sender, args[1], vise.nom(), vise.uuid(), commande);
         if (vise.dejaVenu()) {
             demandes.ajouter(demande);
             return;
